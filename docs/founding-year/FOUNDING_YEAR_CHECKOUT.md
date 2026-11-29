@@ -10,7 +10,7 @@ Extend `workers/digital-grandpa-checkout` in beaconmomentum-dev/digitalgrandpa-o
 - Payment Element on digitalgrandpa.org, same as owned-checkout.js, with `data-checkout-api` pointed at this worker and amount checks for 9900 (not 29700) on this page.
 - One contact per email, tagged `porch-light-founding-year-digital`. If authorization fails, still save/update that contact and tag `failed-authorization`. No files go out on a failed payment.
 - Entitlement only after signed `payment_intent.succeeded` webhook.
-- Delivery: SendGrid transactional email with signed download links (see `publish/email/founding-year-delivery.md`). Links only for files that actually exist. Music links on/after December 23 for Spotify and Apple Music.
+- Delivery: SendGrid transactional email with signed download links (see `docs/founding-year/founding-year-delivery.md`). Links only for files that actually exist: EPUBs and 6×9 protected reader PDFs when the finished editions are ready, narrations when they have been recorded. The PDF has no separate price. Music links on/after December 23 for Spotify and Apple Music.
 - After Dec 31, 2026 23:59 ET, `/api/checkout/payment-intent` returns an offer-closed error.
 
 ## Test first, then live
