@@ -30,7 +30,7 @@
 .checkout-disabled input{background:var(--mist);cursor:not-allowed}
 .button--purchase[disabled],.button[disabled]{cursor:not-allowed;opacity:.7}
 .draft-checkout-note{margin:0 0 1rem;padding:.85rem .95rem;background:#f5ead5;border:1px solid rgba(130,80,26,.25);color:var(--ink);font-size:.9rem}
-.inclusion-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:1.5rem}
+.inclusion-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:1.5rem}
 .inclusion-item{background:var(--white);padding:1.4rem 1.3rem}
 .inclusion-item .num{display:block;color:var(--amber-deep);font:700 1rem Georgia,serif;margin-bottom:.35rem}
 @media (max-width: 860px){

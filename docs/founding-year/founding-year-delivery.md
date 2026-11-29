@@ -17,6 +17,7 @@ This package is digital only. Hard copies are not included.
 What you will receive, and when:
 
 - Six illustrated EPUBs — download links are included below when those finished files are ready. If a finished EPUB is not yet ready, it will be sent to this same email when it is.
+- Six protected reader PDFs — one for each book. Each is 6×9, with a clickable table of contents, printable but not copyable or editable. It has no separate price and does not change the $277 à la carte total. Like the EPUBs, download links are included below when the finished editions are ready. If a finished PDF is not yet ready, it will be sent to this same email when it is.
 - Six MP3 narrations — the same rule. Links appear below only for narrations that have been recorded and are ready. The others will follow to this email when they are.
 - The music — The Light Kept Traveling (Digital Grandpa; lyrics by Bob Burr), with the singles Where the Light Finds You, The Light Kept Traveling, and Porch Light, releases December 23, 2026, on Spotify and Apple Music. Store links, or a pre-save if one exists before that date, are included below when they are available.
 
@@ -27,6 +28,13 @@ Your EPUBs:
 {{epub_links}}
 {{else}}
 The finished EPUBs are not ready to download yet. We will write again to this address when they are.
+{{/if}}
+
+{{#if pdf_links}}
+Your protected reader PDFs:
+{{pdf_links}}
+{{else}}
+The finished protected reader PDFs are not ready to download yet. We will write again to this address when they are.
 {{/if}}
 
 {{#if mp3_links}}
