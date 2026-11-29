@@ -119,6 +119,15 @@ for name in sorted(allowed):
         raise SystemExit(f"Required draft preview file is missing: {source}")
     shutil.copy2(source, output_drafts / name)
 
+# The founding-year page is a self-contained static file. Copy it after the Vite
+# build so asset URLs stay relative and are not rewritten into hashed /assets paths.
+founding_year = PUBLIC / "founding-year.html"
+founding_assets = PUBLIC / "founding-year-assets"
+if not founding_year.is_file() or not founding_assets.is_dir():
+    raise SystemExit(f"Founding-year package is missing: {founding_year} {founding_assets}")
+shutil.copy2(founding_year, DIST / "founding-year.html")
+shutil.copytree(founding_assets, DIST / "founding-year-assets", dirs_exist_ok=True)
+
 # Preserve static assets exactly on GitHub Pages without Jekyll processing.
 (DIST / ".nojekyll").write_text("", encoding="utf-8")
 if BASE == "/":

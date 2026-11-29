@@ -16,6 +16,26 @@ const foundationScript = {
   },
 }
 
+function copyFoundingYearPackage() {
+  return {
+    name: 'copy-founding-year-package',
+    apply: 'build',
+    closeBundle() {
+      const dist = path.resolve(__dirname, 'dist')
+      fs.mkdirSync(dist, { recursive: true })
+      fs.copyFileSync(
+        path.resolve(__dirname, 'founding-year.html'),
+        path.join(dist, 'founding-year.html'),
+      )
+      fs.cpSync(
+        path.resolve(__dirname, 'founding-year-assets'),
+        path.join(dist, 'founding-year-assets'),
+        { recursive: true },
+      )
+    },
+  }
+}
+
 const sitewideMetadataAssets = {
   name: 'digital-grandpa-stable-metadata-assets',
   generateBundle() {
@@ -50,7 +70,7 @@ const sitewideMetadataAssets = {
 
 export default defineConfig({
   publicDir: path.resolve(__dirname, 'static'),
-  plugins: [foundationScript, sitewideMetadataAssets],
+  plugins: [foundationScript, sitewideMetadataAssets, copyFoundingYearPackage()],
   build: {
     rollupOptions: {
       input: {
