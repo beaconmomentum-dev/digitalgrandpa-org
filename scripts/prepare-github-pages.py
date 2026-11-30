@@ -126,6 +126,7 @@ founding_assets = PUBLIC / "founding-year-assets"
 if not founding_year.is_file() or not founding_assets.is_dir():
     raise SystemExit(f"Founding-year package is missing: {founding_year} {founding_assets}")
 shutil.copy2(founding_year, DIST / "founding-year.html")
+shutil.copy2(PUBLIC / "founding-year-thank-you.html", DIST / "founding-year-thank-you.html")
 shutil.copytree(founding_assets, DIST / "founding-year-assets", dirs_exist_ok=True)
 
 # Preserve static assets exactly on GitHub Pages without Jekyll processing.

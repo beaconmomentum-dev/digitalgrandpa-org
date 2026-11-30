@@ -1,3 +1,5 @@
+import { fulfillFoundingPurchase, missingDeliveryConfig, renderLibraryPage, serveDownload, libraryUrl } from "./delivery.js";
+
 const OFFERING_KEY = "digital_grandpa_the_work_you_still_carry_2026";
 const AMOUNT_CENTS = 29_700;
 const FOUNDING_OFFER = "porch-light-founding-year-digital";
@@ -159,6 +161,13 @@ async function verifyStripeSignature(rawBody, header, secret, nowSeconds = Math.
     const supplied = fromHex(candidate);
     return supplied ? constantTimeEqual(signature, supplied) : false;
   });
+}
+
+async function stripeGet(env, path) {
+  const response = await fetch(`https://api.stripe.com/v1${path}`, { method: "GET", headers: stripeHeaders(env) });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(`Stripe request failed with ${response.status}: ${payload?.error?.type || "unknown"}`);
+  return payload;
 }
 
 async function parseJson(request) {
@@ -368,9 +377,11 @@ async function foundingYearSucceeded(env, event, paymentIntent) {
 
   try {
     await upsertFoundingContact(env, email, name, [FOUNDING_PURCHASE_TAG]);
-    const receipt = await sendFoundingReceipt(env, email, name);
+    const missing = missingDeliveryConfig(env);
+    if (missing.length > 0) throw new Error(`Founding-year delivery not configured: ${missing.join(", ")}`);
+    const delivery = await fulfillFoundingPurchase(env, { event, paymentIntent, email, name });
     await finishFoundingEvent(env, event.id, "completed");
-    console.log("Founding-year purchase recorded", { email, receipt });
+    console.log("Founding-year purchase delivered", { paymentIntent: paymentIntent.id, email: delivery.email });
     return json({ received: true });
   } catch (error) {
     const reason = error instanceof Error ? error.message : "unknown founding-year fulfillment error";
@@ -407,16 +418,54 @@ async function foundingYearFailed(env, event, paymentIntent) {
   }
 }
 
+// Thank-you page lookup. The browser proves it owns the PaymentIntent with its client secret
+// (Stripe adds payment_intent and payment_intent_client_secret to the return URL). Access still
+// comes only from the signed webhook: until it has run, this answers { ready: false }.
+async function libraryLink(request, env) {
+  const origin = clientOrigin(request, env);
+  if (!origin) return json({ error: "origin_not_allowed" }, 403);
+  const params = new URL(request.url).searchParams;
+  const paymentIntentId = params.get("payment_intent") || "";
+  const clientSecret = params.get("client_secret") || "";
+  if (!/^pi_[A-Za-z0-9]{8,64}$/.test(paymentIntentId) || !clientSecret.startsWith(`${paymentIntentId}_secret_`)) {
+    return json({ error: "invalid_request" }, 400, origin);
+  }
+  let paymentIntent;
+  try {
+    paymentIntent = await stripeGet(env, `/payment_intents/${paymentIntentId}`);
+  } catch {
+    return json({ error: "lookup_failed" }, 502, origin);
+  }
+  if (!foundingPaymentMatches(paymentIntent, env) || paymentIntent.client_secret !== clientSecret) return json({ error: "not_found" }, 404, origin);
+  if (paymentIntent.status === "processing") return json({ ready: false, status: "processing" }, 200, origin);
+  if (paymentIntent.status !== "succeeded") return json({ ready: false, status: "not_paid" }, 200, origin);
+  const row = await env.DG_CHECKOUT_DB.prepare(
+    "SELECT l.token FROM founding_year_entitlements e JOIN founding_year_libraries l ON l.email = e.email WHERE e.payment_intent_id = ? AND l.revoked = 0",
+  ).bind(paymentIntentId).first();
+  if (!row?.token) return json({ ready: false, status: "delivering" }, 200, origin);
+  return json({ ready: true, url: libraryUrl(env, row.token) }, 200, origin);
+}
+
 async function webhook(request, env) {
   const rawBody = await request.text();
-  const valid = await verifyStripeSignature(rawBody, request.headers.get("stripe-signature"), env.STRIPE_WEBHOOK_SECRET);
-  if (!valid) return json({ received: false }, 400);
-
+  const signature = request.headers.get("stripe-signature");
+  const valid = await verifyStripeSignature(rawBody, signature, env.STRIPE_WEBHOOK_SECRET);
   let event;
   try {
     event = JSON.parse(rawBody);
   } catch {
     return json({ received: false }, 400);
+  }
+  if (!valid) {
+    // Temporary, operator-only delivery check: accepted ONLY while the E2E_WEBHOOK_SECRET secret exists,
+    // only for livemode:false founding-year events flagged delivery_sandbox=1 (SendGrid sandbox: nothing is delivered).
+    const e2e = env.E2E_WEBHOOK_SECRET
+      && await verifyStripeSignature(rawBody, signature, env.E2E_WEBHOOK_SECRET)
+      && event?.livemode === false
+      && event?.data?.object?.livemode === false
+      && event?.data?.object?.metadata?.delivery_sandbox === "1"
+      && event?.data?.object?.metadata?.offer === FOUNDING_OFFER;
+    if (!e2e) return json({ received: false }, 400);
   }
   const paymentIntent = event.data?.object;
   if (paymentIntent?.metadata?.offer === FOUNDING_OFFER) {
@@ -461,9 +510,25 @@ async function webhook(request, env) {
   }
 }
 
+// <token> or <token>/files/<fileKey>
+function libraryRoute(env, request, rest) {
+  const [token, section, fileKey, extra] = rest.split("/");
+  if (section === undefined || (section === "" && fileKey === undefined)) return renderLibraryPage(env, token || "");
+  if (section === "files" && fileKey && extra === undefined) return serveDownload(env, request, token || "", decodeURIComponent(fileKey));
+  return renderLibraryPage(env, "");
+}
+
 export default {
   async fetch(request, env) {
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    const path = url.pathname;
+    // library.digitalgrandpa.org (worker custom domain) serves only buyer library pages and file hand-offs.
+    if (env.DELIVERY_BASE_URL && url.hostname === new URL(env.DELIVERY_BASE_URL).hostname) {
+      if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+      if (path === "/" || path === "") return Response.redirect("https://digitalgrandpa.org/founding-year", 302);
+      if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n", { headers: { "content-type": "text/plain" } });
+      return libraryRoute(env, request, path.slice(1));
+    }
     if (request.method === "OPTIONS" && path.startsWith("/api/checkout/")) {
       const { origin, allowed } = allowClientRequest(request, env);
       return allowed ? new Response(null, { status: 204, headers: origin ? { "access-control-allow-origin": origin, "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type", vary: "Origin" } : {} }) : json({ error: "origin_not_allowed" }, 403);
@@ -489,6 +554,8 @@ export default {
       }, 200, origin);
     }
     if (request.method === "POST" && path === "/api/checkout/payment-intent") return createPaymentIntent(request, env);
+    if (request.method === "GET" && path === "/api/checkout/library-link") return libraryLink(request, env);
+    if (request.method === "GET" && path.startsWith("/library/")) return libraryRoute(env, request, path.slice("/library/".length));
     if (request.method === "POST" && path === "/api/stripe-webhook") return webhook(request, env);
     return json({ error: "not_found" }, 404);
   },
@@ -511,4 +578,5 @@ export const internals = {
   foundingWindowOpen,
   newYorkStamp,
   foundingReceiptText,
+  upsertFoundingContact,
 };
