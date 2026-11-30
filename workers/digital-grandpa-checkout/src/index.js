@@ -1,7 +1,16 @@
 const OFFERING_KEY = "digital_grandpa_the_work_you_still_carry_2026";
 const AMOUNT_CENTS = 29_700;
+const FOUNDING_OFFER = "porch-light-founding-year-digital";
+const FOUNDING_AMOUNT_CENTS = 9_900;
+const FOUNDING_SKU = "PL-ALL6-DIGITAL-FY2026";
+const FOUNDING_PURCHASE_TAG = "porch-light-founding-year-purchase";
+const FOUNDING_FAILED_TAG = "failed-authorization";
+const FOUNDING_WINDOW_START = "2026-11-30T00:00:00";
+const FOUNDING_WINDOW_END = "2026-12-31T23:59:59";
+const FOUNDING_TIME_ZONE = "America/New_York";
 const CURRENCY = "usd";
 const MAX_CLOCK_SKEW_SECONDS = 300;
+const FOUNDING_RECEIPT_LINE = "Thank you. Your six EPUBs and protected reader PDFs will be emailed to you within 24 hours; MP3 narrations follow as each is recorded; the music arrives December 23 on Spotify and Apple Music.";
 
 function json(body, status = 200, origin = null) {
   const headers = new Headers({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
@@ -40,6 +49,43 @@ function isUUID(value) {
 function missingCheckoutConfig(env) {
   return ["STRIPE_SECRET_KEY", "STRIPE_PUBLISHABLE_KEY", "STRIPE_WEBHOOK_SECRET", "HIGHLEVEL_LOCATION_ID", "HIGHLEVEL_PRIVATE_TOKEN", "HIGHLEVEL_OFFER_ID", "DG_CHECKOUT_DB"]
     .filter((name) => !env[name]);
+}
+
+function missingFoundingCheckoutConfig(env) {
+  return ["STRIPE_SECRET_KEY", "STRIPE_PUBLISHABLE_KEY", "STRIPE_WEBHOOK_SECRET", "DG_CHECKOUT_DB"].filter((name) => !env[name]);
+}
+
+function isFoundingOffer(offer) {
+  return offer === FOUNDING_OFFER;
+}
+
+function newYorkStamp(date) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+    timeZone: FOUNDING_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date).filter((part) => part.type !== "literal").map((part) => [part.type, part.value]));
+  const hour = parts.hour === "24" ? "00" : parts.hour;
+  return `${parts.year}-${parts.month}-${parts.day}T${hour}:${parts.minute}:${parts.second}`;
+}
+
+function foundingWindowOpen(env, now = new Date()) {
+  if (String(env.FOUNDING_YEAR_WINDOW_OVERRIDE || "") === "allow") return true;
+  const stamp = newYorkStamp(now);
+  return stamp >= FOUNDING_WINDOW_START && stamp <= FOUNDING_WINDOW_END;
+}
+
+function parseTags(value) {
+  return String(value || "").split(",").map((tag) => tag.trim()).filter(Boolean);
+}
+
+function formatTags(tags) {
+  return [...new Set(tags)].join(",");
 }
 
 function checkoutReady(env) {
@@ -126,37 +172,56 @@ async function parseJson(request) {
 async function createPaymentIntent(request, env) {
   const origin = clientOrigin(request, env);
   if (!origin) return json({ error: "origin_not_allowed" }, 403);
-  if (!checkoutReady(env)) return json({ error: "checkout_not_ready" }, 503, origin);
 
   const input = await parseJson(request);
+  const founding = isFoundingOffer(input?.offer);
+  if (input?.offer && !founding) return json({ error: "unknown_offer" }, 400, origin);
+  if (founding) {
+    if (missingFoundingCheckoutConfig(env).length > 0) return json({ error: "checkout_not_ready" }, 503, origin);
+  } else if (!checkoutReady(env)) {
+    return json({ error: "checkout_not_ready" }, 503, origin);
+  }
+
   if (!input || !isEmail(input.email) || typeof input.name !== "string" || input.name.trim().length < 1 || input.name.trim().length > 128 || input.policyAccepted !== true || !isUUID(input.checkoutAttemptId)) {
     return json({ error: "invalid_checkout_request" }, 400, origin);
   }
+  if (founding && !foundingWindowOpen(env)) return json({ error: "offer_window_closed" }, 403, origin);
 
   const existing = await env.DG_CHECKOUT_DB.prepare("SELECT payment_intent_id, status FROM checkout_attempts WHERE checkout_attempt_id = ?").bind(input.checkoutAttemptId).first();
   if (existing?.payment_intent_id) return json({ error: "checkout_attempt_already_started" }, 409, origin);
 
+  const email = input.email.trim().toLowerCase();
+  const name = input.name.trim();
+  const amount = founding ? FOUNDING_AMOUNT_CENTS : AMOUNT_CENTS;
   await env.DG_CHECKOUT_DB.prepare(
     "INSERT INTO checkout_attempts (checkout_attempt_id, email, name, policy_accepted, status) VALUES (?, ?, ?, 1, 'created') ON CONFLICT(checkout_attempt_id) DO NOTHING",
-  ).bind(input.checkoutAttemptId, input.email.trim().toLowerCase(), input.name.trim()).run();
+  ).bind(input.checkoutAttemptId, email, name).run();
 
   const form = new URLSearchParams({
-    amount: String(AMOUNT_CENTS),
+    amount: String(amount),
     currency: CURRENCY,
-    receipt_email: input.email.trim().toLowerCase(),
-    description: "Digital Grandpa — The Work You Still Carry Reader & Listening Library",
+    receipt_email: email,
+    description: founding
+      ? "Digital Grandpa — Porch Light Library founding-year digital package"
+      : "Digital Grandpa — The Work You Still Carry Reader & Listening Library",
     "automatic_payment_methods[enabled]": "true",
-    "metadata[offering]": OFFERING_KEY,
+    "metadata[offering]": founding ? FOUNDING_OFFER : OFFERING_KEY,
     "metadata[checkout_attempt_id]": input.checkoutAttemptId,
     "metadata[checkout_mode]": env.CHECKOUT_MODE || "test",
   });
+  if (founding) {
+    form.set("metadata[offer]", FOUNDING_OFFER);
+    form.set("metadata[sku]", FOUNDING_SKU);
+    form.set("metadata[email]", email);
+    form.set("metadata[name]", name);
+  }
 
   try {
-    const paymentIntent = await stripeRequest(env, "/payment_intents", form, `dg-${env.CHECKOUT_MODE || "test"}-${input.checkoutAttemptId}`);
+    const paymentIntent = await stripeRequest(env, "/payment_intents", form, `${founding ? "dg-fy" : "dg"}-${env.CHECKOUT_MODE || "test"}-${input.checkoutAttemptId}`);
     await env.DG_CHECKOUT_DB.prepare(
       "UPDATE checkout_attempts SET payment_intent_id = ?, status = 'payment_intent_created', updated_at = CURRENT_TIMESTAMP WHERE checkout_attempt_id = ?",
     ).bind(paymentIntent.id, input.checkoutAttemptId).run();
-    return json({ clientSecret: paymentIntent.client_secret, amount: AMOUNT_CENTS, currency: CURRENCY }, 200, origin);
+    return json({ clientSecret: paymentIntent.client_secret, amount, currency: CURRENCY, offer: founding ? FOUNDING_OFFER : OFFERING_KEY }, 200, origin);
   } catch (error) {
     await env.DG_CHECKOUT_DB.prepare(
       "UPDATE checkout_attempts SET status = 'payment_intent_failed', updated_at = CURRENT_TIMESTAMP WHERE checkout_attempt_id = ?",
@@ -224,6 +289,124 @@ async function claimEvent(env, eventId) {
   return "processing";
 }
 
+async function upsertFoundingContact(env, email, name, addTags) {
+  const normalized = email.trim().toLowerCase();
+  const existing = await env.DG_CHECKOUT_DB.prepare("SELECT tags FROM founding_year_contacts WHERE email = ?").bind(normalized).first();
+  const tags = new Set(parseTags(existing?.tags));
+  for (const tag of addTags) tags.add(tag);
+  await env.DG_CHECKOUT_DB.prepare(
+    "INSERT INTO founding_year_contacts (email, name, tags) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET name = excluded.name, tags = excluded.tags, updated_at = CURRENT_TIMESTAMP",
+  ).bind(normalized, name.trim() || "Reader", formatTags(tags)).run();
+  return formatTags(tags);
+}
+
+function foundingReceiptText(name) {
+  return [
+    `${name},`,
+    "",
+    FOUNDING_RECEIPT_LINE,
+    "",
+    "Payment was processed by Stripe. Beacon Momentum does not hold your payment and does not receive or store card numbers.",
+    "",
+    "Publisher: Beacon Momentum LLC, Sheridan, Wyoming.",
+    "",
+    "— Bob Burr, Digital Grandpa",
+  ].join("\n");
+}
+
+async function sendFoundingReceipt(env, email, name) {
+  if (!env.SENDGRID_API_KEY || !env.SENDGRID_FROM) {
+    console.log("Founding-year receipt recorded without SendGrid", { email });
+    return "skipped";
+  }
+  const response = await fetch("https://api.sendgrid.com/v3/mail/send", {
+    method: "POST",
+    headers: { authorization: `Bearer ${env.SENDGRID_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      personalizations: [{ to: [{ email }] }],
+      from: { email: env.SENDGRID_FROM, name: "Digital Grandpa" },
+      reply_to: { email: "support@beaconmomentum.com" },
+      subject: "Your Porch Light Library founding-year package",
+      content: [{ type: "text/plain", value: foundingReceiptText(name) }],
+    }),
+  });
+  if (!response.ok) throw new Error(`SendGrid request failed with ${response.status}`);
+  return "sent";
+}
+
+function foundingPaymentMatches(paymentIntent, env) {
+  return Boolean(paymentIntent)
+    && paymentIntent.metadata?.offer === FOUNDING_OFFER
+    && paymentIntent.metadata?.sku === FOUNDING_SKU
+    && paymentIntent.metadata?.checkout_mode === (env.CHECKOUT_MODE || "test")
+    && paymentIntent.amount === FOUNDING_AMOUNT_CENTS
+    && paymentIntent.currency === CURRENCY;
+}
+
+async function finishFoundingEvent(env, eventId, status, lastError = null) {
+  if (status === "completed") {
+    await env.DG_CHECKOUT_DB.prepare("UPDATE stripe_events SET status = 'completed', updated_at = CURRENT_TIMESTAMP WHERE event_id = ?").bind(eventId).run();
+    return;
+  }
+  await env.DG_CHECKOUT_DB.prepare(
+    "UPDATE stripe_events SET status = 'failed', last_error = ?, updated_at = CURRENT_TIMESTAMP WHERE event_id = ?",
+  ).bind(String(lastError || "unknown").slice(0, 500), eventId).run();
+}
+
+async function foundingYearSucceeded(env, event, paymentIntent) {
+  if (!foundingPaymentMatches(paymentIntent, env) || paymentIntent.status !== "succeeded") return json({ received: true });
+  const eventClaim = await claimEvent(env, event.id);
+  if (eventClaim === "completed") return json({ received: true, duplicate: true });
+  if (eventClaim === "processing") return json({ received: false }, 409);
+
+  const email = String(paymentIntent.metadata?.email || "").trim().toLowerCase();
+  const name = String(paymentIntent.metadata?.name || "Reader").trim();
+  if (!isEmail(email)) {
+    await finishFoundingEvent(env, event.id, "failed", "Founding-year payment was missing an email");
+    return json({ received: false }, 500);
+  }
+
+  try {
+    await upsertFoundingContact(env, email, name, [FOUNDING_PURCHASE_TAG]);
+    const receipt = await sendFoundingReceipt(env, email, name);
+    await finishFoundingEvent(env, event.id, "completed");
+    console.log("Founding-year purchase recorded", { email, receipt });
+    return json({ received: true });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "unknown founding-year fulfillment error";
+    await finishFoundingEvent(env, event.id, "failed", reason);
+    console.error("Founding-year fulfillment failed", { eventId: event.id, reason });
+    return json({ received: false }, 500);
+  }
+}
+
+async function foundingYearFailed(env, event, paymentIntent) {
+  if (!foundingPaymentMatches(paymentIntent, env)) return json({ received: true });
+  const eventClaim = await claimEvent(env, event.id);
+  if (eventClaim === "completed") return json({ received: true, duplicate: true });
+  if (eventClaim === "processing") return json({ received: false }, 409);
+
+  const email = String(paymentIntent.metadata?.email || "").trim().toLowerCase();
+  const name = String(paymentIntent.metadata?.name || "Reader").trim();
+  if (!isEmail(email)) {
+    await finishFoundingEvent(env, event.id, "failed", "Failed founding-year payment was missing an email");
+    console.error("Founding-year failed payment had no email", { eventId: event.id });
+    return json({ received: false }, 500);
+  }
+
+  try {
+    await upsertFoundingContact(env, email, name, [FOUNDING_FAILED_TAG]);
+    await finishFoundingEvent(env, event.id, "completed");
+    console.log("Founding-year failed authorization recorded", { email });
+    return json({ received: true });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "unknown founding-year failure record error";
+    await finishFoundingEvent(env, event.id, "failed", reason);
+    console.error("Founding-year failed-authorization record failed", { eventId: event.id, reason });
+    return json({ received: false }, 500);
+  }
+}
+
 async function webhook(request, env) {
   const rawBody = await request.text();
   const valid = await verifyStripeSignature(rawBody, request.headers.get("stripe-signature"), env.STRIPE_WEBHOOK_SECRET);
@@ -235,9 +418,14 @@ async function webhook(request, env) {
   } catch {
     return json({ received: false }, 400);
   }
+  const paymentIntent = event.data?.object;
+  if (paymentIntent?.metadata?.offer === FOUNDING_OFFER) {
+    if (event.type === "payment_intent.succeeded") return foundingYearSucceeded(env, event, paymentIntent);
+    if (event.type === "payment_intent.payment_failed") return foundingYearFailed(env, event, paymentIntent);
+    return json({ received: true });
+  }
   if (event.type !== "payment_intent.succeeded") return json({ received: true });
 
-  const paymentIntent = event.data?.object;
   if (!paymentIntent || paymentIntent.metadata?.offering !== OFFERING_KEY || paymentIntent.metadata?.checkout_mode !== (env.CHECKOUT_MODE || "test")) {
     return json({ received: true });
   }
@@ -283,9 +471,22 @@ export default {
     if (request.method === "GET" && path === "/api/checkout/config") {
       const origin = clientOrigin(request, env);
       if (!origin) return json({ error: "origin_not_allowed" }, 403);
-      const missing = missingCheckoutConfig(env);
+      const offer = new URL(request.url).searchParams.get("offer") || "";
+      if (offer && !isFoundingOffer(offer)) return json({ error: "unknown_offer" }, 400, origin);
+      const founding = isFoundingOffer(offer);
+      const missing = founding ? missingFoundingCheckoutConfig(env) : missingCheckoutConfig(env);
       const ready = missing.length === 0;
-      return json({ ready, mode: env.CHECKOUT_MODE || "test", priceLabel: "$297 USD · one time", amount: AMOUNT_CENTS, currency: CURRENCY, publishableKey: ready ? env.STRIPE_PUBLISHABLE_KEY : null, missing }, 200, origin);
+      return json({
+        ready,
+        mode: env.CHECKOUT_MODE || "test",
+        offer: founding ? FOUNDING_OFFER : OFFERING_KEY,
+        priceLabel: founding ? "$99 USD · one time" : "$297 USD · one time",
+        amount: founding ? FOUNDING_AMOUNT_CENTS : AMOUNT_CENTS,
+        currency: CURRENCY,
+        publishableKey: ready ? env.STRIPE_PUBLISHABLE_KEY : null,
+        windowOpen: founding ? foundingWindowOpen(env) : true,
+        missing,
+      }, 200, origin);
     }
     if (request.method === "POST" && path === "/api/checkout/payment-intent") return createPaymentIntent(request, env);
     if (request.method === "POST" && path === "/api/stripe-webhook") return webhook(request, env);
@@ -293,4 +494,21 @@ export default {
   },
 };
 
-export const internals = { AMOUNT_CENTS, CURRENCY, OFFERING_KEY, verifyStripeSignature, constantTimeEqual, fromHex, isUUID };
+export const internals = {
+  AMOUNT_CENTS,
+  CURRENCY,
+  OFFERING_KEY,
+  FOUNDING_OFFER,
+  FOUNDING_AMOUNT_CENTS,
+  FOUNDING_SKU,
+  FOUNDING_PURCHASE_TAG,
+  FOUNDING_FAILED_TAG,
+  FOUNDING_RECEIPT_LINE,
+  verifyStripeSignature,
+  constantTimeEqual,
+  fromHex,
+  isUUID,
+  foundingWindowOpen,
+  newYorkStamp,
+  foundingReceiptText,
+};

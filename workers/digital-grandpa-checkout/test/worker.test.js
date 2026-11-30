@@ -42,6 +42,270 @@ test("server checkout constants remain the approved $297 USD one-time offering",
   assert.equal(internals.AMOUNT_CENTS, 29700);
   assert.equal(internals.CURRENCY, "usd");
   assert.equal(internals.OFFERING_KEY, "digital_grandpa_the_work_you_still_carry_2026");
+  assert.equal(internals.FOUNDING_AMOUNT_CENTS, 9900);
+  assert.equal(internals.FOUNDING_OFFER, "porch-light-founding-year-digital");
+  assert.equal(internals.FOUNDING_SKU, "PL-ALL6-DIGITAL-FY2026");
   assert.equal(internals.isUUID("6a89a42a-c445-4e84-8175-240fdbca5a3b"), true);
   assert.equal(internals.isUUID("customer-controlled-amount"), false);
+});
+
+test("founding-year window follows America/New_York and can be overridden for tests", () => {
+  assert.equal(internals.newYorkStamp(new Date("2026-11-30T05:00:00Z")), "2026-11-30T00:00:00");
+  assert.equal(internals.foundingWindowOpen({}, new Date("2026-11-30T04:59:59Z")), false);
+  assert.equal(internals.foundingWindowOpen({}, new Date("2026-11-30T05:00:00Z")), true);
+  assert.equal(internals.foundingWindowOpen({}, new Date("2027-01-01T04:59:59Z")), true);
+  assert.equal(internals.foundingWindowOpen({}, new Date("2027-01-01T05:00:00Z")), false);
+  assert.equal(internals.foundingWindowOpen({ FOUNDING_YEAR_WINDOW_OVERRIDE: "allow" }, new Date("2026-11-01T00:00:00Z")), true);
+});
+
+test("founding-year config is ready from Stripe and D1 alone and does not require SendGrid or HighLevel", async () => {
+  const unready = await worker.fetch(new Request("https://digitalgrandpa.org/api/checkout/config?offer=porch-light-founding-year-digital", {
+    headers: { origin: "https://digitalgrandpa.org" },
+  }), { CHECKOUT_MODE: "test" });
+  const unreadyBody = await unready.json();
+  assert.equal(unreadyBody.ready, false);
+  assert.equal(unreadyBody.amount, 9900);
+  assert.deepEqual(unreadyBody.missing, ["STRIPE_SECRET_KEY", "STRIPE_PUBLISHABLE_KEY", "STRIPE_WEBHOOK_SECRET", "DG_CHECKOUT_DB"]);
+
+  const ready = await worker.fetch(new Request("https://digitalgrandpa.org/api/checkout/config?offer=porch-light-founding-year-digital", {
+    headers: { origin: "https://digitalgrandpa.org" },
+  }), {
+    CHECKOUT_MODE: "live",
+    STRIPE_SECRET_KEY: "sk_live_test",
+    STRIPE_PUBLISHABLE_KEY: "pk_live_test",
+    STRIPE_WEBHOOK_SECRET: "whsec_test",
+    DG_CHECKOUT_DB: {},
+  });
+  const readyBody = await ready.json();
+  assert.equal(readyBody.ready, true);
+  assert.equal(readyBody.amount, 9900);
+  assert.equal(readyBody.publishableKey, "pk_live_test");
+  assert.equal(readyBody.offer, "porch-light-founding-year-digital");
+});
+
+function memoryDb() {
+  const attempts = new Map();
+  const contacts = new Map();
+  const events = new Map();
+  function prepare(sql) {
+    return {
+      bind(...args) {
+        return {
+          async first() {
+            if (sql.includes("FROM founding_year_contacts WHERE email")) return contacts.get(args[0]) || null;
+            if (sql.includes("FROM stripe_events WHERE event_id")) return events.get(args[0]) || null;
+            if (sql.includes("FROM checkout_attempts WHERE checkout_attempt_id = ? AND payment_intent_id")) {
+              const row = attempts.get(args[0]);
+              return row && row.payment_intent_id === args[1] ? row : null;
+            }
+            if (sql.includes("FROM checkout_attempts WHERE checkout_attempt_id")) return attempts.get(args[0]) || null;
+            return null;
+          },
+          async run() {
+            if (sql.includes("INSERT INTO checkout_attempts")) {
+              if (!attempts.has(args[0])) attempts.set(args[0], { checkout_attempt_id: args[0], email: args[1], name: args[2], policy_accepted: 1, status: "created", payment_intent_id: null });
+              return { meta: { changes: 1 } };
+            }
+            if (sql.includes("UPDATE checkout_attempts SET payment_intent_id")) {
+              const row = attempts.get(args[1]);
+              if (row) Object.assign(row, { payment_intent_id: args[0], status: "payment_intent_created" });
+              return { meta: { changes: row ? 1 : 0 } };
+            }
+            if (sql.includes("INSERT INTO founding_year_contacts")) {
+              contacts.set(args[0], { email: args[0], name: args[1], tags: args[2] });
+              return { meta: { changes: 1 } };
+            }
+            if (sql.includes("INSERT INTO stripe_events")) {
+              if (events.has(args[0])) return { meta: { changes: 0 } };
+              events.set(args[0], { status: "processing" });
+              return { meta: { changes: 1 } };
+            }
+            if (sql.includes("UPDATE stripe_events SET status = 'processing'")) {
+              const row = events.get(args[0]);
+              if (row?.status === "failed") {
+                row.status = "processing";
+                return { meta: { changes: 1 } };
+              }
+              return { meta: { changes: 0 } };
+            }
+            if (sql.includes("UPDATE stripe_events SET status = 'completed'")) {
+              const row = events.get(args[0]);
+              if (row) row.status = "completed";
+              return { meta: { changes: 1 } };
+            }
+            if (sql.includes("UPDATE stripe_events SET status = 'failed'")) {
+              const row = events.get(args[0]);
+              if (row) row.status = "failed";
+              return { meta: { changes: 1 } };
+            }
+            return { meta: { changes: 0 } };
+          },
+        };
+      },
+    };
+  }
+  return { prepare, contacts, events, batch: async (statements) => Promise.all(statements.map((statement) => statement.run())) };
+}
+
+function foundingIntent(overrides = {}) {
+  return {
+    id: "pi_fy",
+    amount: 9900,
+    currency: "usd",
+    status: "succeeded",
+    metadata: {
+      offer: "porch-light-founding-year-digital",
+      sku: "PL-ALL6-DIGITAL-FY2026",
+      email: "reader@example.com",
+      name: "Ada Reader",
+      checkout_mode: "test",
+      ...overrides,
+    },
+  };
+}
+
+async function signedEvent(env, event) {
+  const raw = JSON.stringify(event);
+  const timestamp = Math.floor(Date.now() / 1000);
+  const signature = await signatureFor(raw, env.STRIPE_WEBHOOK_SECRET, timestamp);
+  return worker.fetch(new Request("https://digitalgrandpa.org/api/stripe-webhook", {
+    method: "POST",
+    headers: { "stripe-signature": `t=${timestamp},v1=${signature}` },
+    body: raw,
+  }), env);
+}
+
+test("founding-year payment intent is rejected outside the window and never calls Stripe", async () => {
+  const calls = [];
+  const originalFetch = globalThis.fetch;
+  const RealDate = Date;
+  class FrozenDate extends RealDate {
+    constructor(...args) {
+      if (args.length === 0) super("2026-11-29T16:00:00Z");
+      else super(...args);
+    }
+    static now() { return RealDate.parse("2026-11-29T16:00:00Z"); }
+  }
+  globalThis.Date = FrozenDate;
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    return new Response(JSON.stringify({ id: "pi_should_not", client_secret: "secret" }), { status: 200 });
+  };
+  try {
+    const response = await worker.fetch(new Request("https://digitalgrandpa.org/api/checkout/payment-intent", {
+      method: "POST",
+      headers: { origin: "https://digitalgrandpa.org", "content-type": "application/json" },
+      body: JSON.stringify({
+        offer: "porch-light-founding-year-digital",
+        email: "reader@example.com",
+        name: "Ada Reader",
+        policyAccepted: true,
+        checkoutAttemptId: "6a89a42a-c445-4e84-8175-240fdbca5a3b",
+        amount: 100,
+      }),
+    }), {
+      CHECKOUT_MODE: "test",
+      STRIPE_SECRET_KEY: "sk_test",
+      STRIPE_PUBLISHABLE_KEY: "pk_test",
+      STRIPE_WEBHOOK_SECRET: "whsec",
+      DG_CHECKOUT_DB: memoryDb(),
+      FOUNDING_YEAR_NOW: "unused",
+    });
+    assert.equal(response.status, 403);
+    assert.deepEqual(await response.json(), { error: "offer_window_closed" });
+    assert.deepEqual(calls, []);
+  } finally {
+    globalThis.fetch = originalFetch;
+    globalThis.Date = RealDate;
+  }
+});
+
+test("founding-year payment intent uses the server amount when the test window override is set", async () => {
+  const calls = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url: String(url), body: options.body.toString() });
+    return new Response(JSON.stringify({ id: "pi_fy", client_secret: "cs_test" }), { status: 200 });
+  };
+  try {
+    const response = await worker.fetch(new Request("https://digitalgrandpa.org/api/checkout/payment-intent", {
+      method: "POST",
+      headers: { origin: "https://digitalgrandpa.org", "content-type": "application/json" },
+      body: JSON.stringify({
+        offer: "porch-light-founding-year-digital",
+        email: "reader@example.com",
+        name: "Ada Reader",
+        policyAccepted: true,
+        checkoutAttemptId: "6a89a42a-c445-4e84-8175-240fdbca5a3b",
+        amount: 100,
+      }),
+    }), {
+      CHECKOUT_MODE: "test",
+      STRIPE_SECRET_KEY: "sk_test",
+      STRIPE_PUBLISHABLE_KEY: "pk_test",
+      STRIPE_WEBHOOK_SECRET: "whsec",
+      DG_CHECKOUT_DB: memoryDb(),
+      FOUNDING_YEAR_WINDOW_OVERRIDE: "allow",
+    });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.amount, 9900);
+    assert.equal(calls.length, 1);
+    assert.match(calls[0].body, /amount=9900/);
+    assert.match(calls[0].body, /metadata%5Boffer%5D=porch-light-founding-year-digital/);
+    assert.match(calls[0].body, /metadata%5Bsku%5D=PL-ALL6-DIGITAL-FY2026/);
+    assert.doesNotMatch(calls[0].url, /leadconnectorhq/);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("founding-year success records one contact and does not require SendGrid or HighLevel", async () => {
+  const db = memoryDb();
+  const env = { CHECKOUT_MODE: "test", STRIPE_WEBHOOK_SECRET: "whsec_test_only", DG_CHECKOUT_DB: db };
+  const calls = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    return new Response("{}", { status: 200 });
+  };
+  try {
+    const response = await signedEvent(env, { id: "evt_fy_ok", type: "payment_intent.succeeded", data: { object: foundingIntent() } });
+    assert.equal(response.status, 200);
+    assert.equal(db.contacts.get("reader@example.com").tags, "porch-light-founding-year-purchase");
+    assert.equal(calls.length, 0);
+    const duplicate = await signedEvent(env, { id: "evt_fy_ok", type: "payment_intent.succeeded", data: { object: foundingIntent() } });
+    assert.equal(duplicate.status, 200);
+    assert.equal(db.contacts.size, 1);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("founding-year payment failure keeps the lead and never applies the purchase tag", async () => {
+  const db = memoryDb();
+  const env = { CHECKOUT_MODE: "test", STRIPE_WEBHOOK_SECRET: "whsec_test_only", DG_CHECKOUT_DB: db };
+  const failed = foundingIntent({ });
+  failed.status = "requires_payment_method";
+  const response = await signedEvent(env, { id: "evt_fy_fail", type: "payment_intent.payment_failed", data: { object: failed } });
+  assert.equal(response.status, 200);
+  assert.equal(db.contacts.get("reader@example.com").tags, "failed-authorization");
+  assert.equal(db.contacts.get("reader@example.com").tags.includes("porch-light-founding-year-purchase"), false);
+
+  await signedEvent(env, { id: "evt_fy_later", type: "payment_intent.succeeded", data: { object: foundingIntent() } });
+  const tags = db.contacts.get("reader@example.com").tags;
+  assert.equal(tags.includes("porch-light-founding-year-purchase"), true);
+  assert.equal(db.contacts.size, 1);
+
+  await signedEvent(env, { id: "evt_fy_fail_again", type: "payment_intent.payment_failed", data: { object: failed } });
+  assert.equal(db.contacts.get("reader@example.com").tags.includes("porch-light-founding-year-purchase"), true);
+  assert.equal(db.contacts.size, 1);
+});
+
+test("founding-year receipt names Stripe as the payment processor and the Sheridan publisher", () => {
+  const text = internals.foundingReceiptText("Ada Reader");
+  assert.match(text, /Thank you\. Your six EPUBs and protected reader PDFs will be emailed to you within 24 hours; MP3 narrations follow as each is recorded; the music arrives December 23 on Spotify and Apple Music\./);
+  assert.match(text, /Beacon Momentum does not hold your payment/);
+  assert.match(text, /Beacon Momentum LLC, Sheridan, Wyoming/);
+  assert.equal(text.includes("Greylock"), false);
 });
