@@ -2,6 +2,8 @@ name = "digital-grandpa-checkout-live"
 main = "src/index.js"
 compatibility_date = "2026-10-14"
 workers_dev = true
+# Buyer library pages: custom domain (creates only the library.digitalgrandpa.org record; apex untouched).
+routes = [ { pattern = "library.digitalgrandpa.org", custom_domain = true } ]
 
 # Live configuration is deployed as a separate Worker and database from the
 # completed test trace. Store credentials only in Cloudflare secrets; never in
@@ -10,6 +12,8 @@ workers_dev = true
 CHECKOUT_MODE = "live"
 ALLOWED_ORIGINS = "https://digitalgrandpa.org,https://www.digitalgrandpa.org"
 HIGHLEVEL_API_VERSION = "v3"
+DELIVERY_BASE_URL = "https://library.digitalgrandpa.org"
+FILES_BASE_URL = "https://files.digitalgrandpa.org"
 
 [observability.logs]
 enabled = true
@@ -20,3 +24,6 @@ persist = true
 binding = "DG_CHECKOUT_DB"
 database_name = "digital-grandpa-checkout-live"
 database_id = "de701871-0c38-44f8-85cd-76343b0f3207"
+
+# --- Founding-year delivery (staged 2026-11-30, droplet revision; needs Bob's yes before deploy) ---
+# Secrets to add (names only): DOWNLOAD_SIGNING_SECRET, FILES_LINK_SECRET (same value as the droplet's secure-link-secret.conf)

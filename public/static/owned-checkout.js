@@ -16,7 +16,7 @@
   const nameField = form.querySelector("[name='name']");
   const emailField = form.querySelector("[name='email']");
   const policyField = form.querySelector("[name='policyAccepted']");
-  const deliveryLine = "Thank you. Your six EPUBs and protected reader PDFs will be emailed to you within 24 hours; MP3 narrations follow as each is recorded; the music arrives December 23 on Spotify and Apple Music.";
+  const deliveryLine = "Thank you. Your private library page with all six EPUBs and reader PDFs is on its way to your email now; narrations appear there as each is recorded, and the music links on December 23.";
 
   const state = { stripe: null, elements: null, initialized: false };
 
@@ -101,7 +101,9 @@
   }
 
   async function confirmPayment() {
-    const returnUrl = `${window.location.origin}${window.location.pathname}?purchase=processing`;
+    const returnUrl = foundingYear
+      ? `${window.location.origin}/founding-year-thank-you.html`
+      : `${window.location.origin}${window.location.pathname}?purchase=processing`;
     const { error, paymentIntent } = await state.stripe.confirmPayment({
       elements: state.elements,
       confirmParams: { return_url: returnUrl },
@@ -110,6 +112,14 @@
 
     if (error) {
       setStatus(error.message || "Stripe could not complete the payment. No access has been granted.", "error");
+      return;
+    }
+
+    if (foundingYear && paymentIntent?.id && (paymentIntent.status === "succeeded" || paymentIntent.status === "processing")) {
+      const next = new URL("/founding-year-thank-you.html", window.location.origin);
+      next.searchParams.set("payment_intent", paymentIntent.id);
+      next.searchParams.set("payment_intent_client_secret", paymentIntent.client_secret || "");
+      window.location.assign(next.toString());
       return;
     }
 

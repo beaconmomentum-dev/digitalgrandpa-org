@@ -27,6 +27,10 @@ function copyFoundingYearPackage() {
         path.resolve(__dirname, 'founding-year.html'),
         path.join(dist, 'founding-year.html'),
       )
+      fs.copyFileSync(
+        path.resolve(__dirname, 'founding-year-thank-you.html'),
+        path.join(dist, 'founding-year-thank-you.html'),
+      )
       fs.cpSync(
         path.resolve(__dirname, 'founding-year-assets'),
         path.join(dist, 'founding-year-assets'),

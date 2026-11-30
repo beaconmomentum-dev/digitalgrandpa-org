@@ -261,8 +261,13 @@ test("founding-year payment intent uses the server amount when the test window o
 });
 
 test("founding-year success records one contact and does not require SendGrid or HighLevel", async () => {
-  const db = memoryDb();
-  const env = { CHECKOUT_MODE: "test", STRIPE_WEBHOOK_SECRET: "whsec_test_only", DG_CHECKOUT_DB: db };
+  // Updated 2026-11-30 for delivery: a real SQL D1 stand-in (new delivery tables) and delivery config.
+  const { makeD1 } = await import("./shims.js");
+  const db = makeD1();
+  const env = {
+    CHECKOUT_MODE: "test", STRIPE_WEBHOOK_SECRET: "whsec_test_only", DG_CHECKOUT_DB: db,
+    DELIVERY_BASE_URL: "https://library.test", DOWNLOAD_SIGNING_SECRET: "t", FILES_BASE_URL: "https://files.test", FILES_LINK_SECRET: "t",
+  };
   const calls = [];
   const original = globalThis.fetch;
   globalThis.fetch = async (url) => {
@@ -272,11 +277,11 @@ test("founding-year success records one contact and does not require SendGrid or
   try {
     const response = await signedEvent(env, { id: "evt_fy_ok", type: "payment_intent.succeeded", data: { object: foundingIntent() } });
     assert.equal(response.status, 200);
-    assert.equal(db.contacts.get("reader@example.com").tags, "porch-light-founding-year-purchase");
+    assert.equal((await db.prepare("SELECT tags FROM founding_year_contacts WHERE email = ?").bind("reader@example.com").first()).tags, "porch-light-founding-year-purchase");
     assert.equal(calls.length, 0);
     const duplicate = await signedEvent(env, { id: "evt_fy_ok", type: "payment_intent.succeeded", data: { object: foundingIntent() } });
     assert.equal(duplicate.status, 200);
-    assert.equal(db.contacts.size, 1);
+    assert.equal((await db.prepare("SELECT COUNT(*) n FROM founding_year_contacts").first()).n, 1);
   } finally {
     globalThis.fetch = original;
   }
