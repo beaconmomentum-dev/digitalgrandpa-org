@@ -6,9 +6,9 @@ Extend `workers/digital-grandpa-checkout` in beaconmomentum-dev/digitalgrandpa-o
 
 - Offering key: `porch-light-founding-year-digital`
 - Amount: 9900 USD, fixed on the worker (never trust the browser)
-- Window: 2026-11-30 00:00 America/New_York through 2026-12-31 23:59:59 America/New_York. Reject new PaymentIntents outside that window, and also while finished buyer files are not ready (the public Buy button stays “Opens November 30” / disabled until then).
+- Window: 2026-11-30 00:00 America/New_York through 2026-12-31 23:59:59 America/New_York. Reject new PaymentIntents outside that window (`offer_window_closed`). Set `FOUNDING_YEAR_WINDOW_OVERRIDE=allow` only on the test worker to exercise checkout outside the window. The public button shows “Opens at midnight Eastern” until 2026-11-30T05:00:00Z, then enables itself.
 - Payment Element on digitalgrandpa.org, same as owned-checkout.js, with `data-checkout-api` pointed at this worker and amount checks for 9900 (not 29700) on this page.
-- One contact per email, tagged `porch-light-founding-year-digital`. If authorization fails, still save/update that contact and tag `failed-authorization`. No files go out on a failed payment.
+- One contact per email in `founding_year_contacts`, tagged `porch-light-founding-year-purchase` after a verified success. If authorization fails, still save/update that contact and tag `failed-authorization` (never the purchase tag). No files go out on a failed payment.
 - Entitlement only after signed `payment_intent.succeeded` webhook.
 - Delivery: SendGrid transactional email with signed download links (see `docs/founding-year/founding-year-delivery.md`). Links only for files that actually exist: EPUBs and 6×9 protected reader PDFs when the finished editions are ready, narrations when they have been recorded. The PDF has no separate price. Music links on/after December 23 for Spotify and Apple Music.
 - After Dec 31, 2026 23:59 ET, `/api/checkout/payment-intent` returns an offer-closed error.

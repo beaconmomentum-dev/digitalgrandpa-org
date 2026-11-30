@@ -19,15 +19,17 @@
   <link rel="icon" href="founding-year-assets/favicon.svg" sizes="any" type="image/svg+xml"/>
   <link rel="stylesheet" href="founding-year-assets/dg-foundation.css"/>
   <link rel="stylesheet" href="founding-year-assets/page.css"/>
+  <script defer src="https://js.stripe.com/v3/"></script>
   <script defer src="founding-year-assets/dg-foundation.js"></script>
+  <script defer src="owned-checkout.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
-  <div class="draft-banner">
-    <div class="draft-banner__inner">Checkout opens November 30, once the finished files are ready for delivery. No payment can be taken on this page yet.</div>
+  <div class="draft-banner" data-before-open>
+    <div class="draft-banner__inner">Opens at midnight Eastern. No payment can be taken on this page yet.</div>
   </div>
   <div class="family-bar">
-    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically.</div>
+    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> The Watch: Beacon Momentum's membership</div>
   </div>
   <div class="window-bar">
     <div class="window-bar__inner">A thank-you for our founding year, offered November 30 through December 31, 2026 (11:59 PM Eastern). Then it closes. The music is included, and it arrives on Spotify and Apple Music December 23.</div>
@@ -174,24 +176,56 @@
         <div>
           <div class="eyebrow">Founding-year thank-you</div>
           <h2 id="purchase-title">$99 for the digital library, through December 31.</h2>
-          <p>Your purchase will include all six EPUBs, a 6×9 protected reader PDF for each book (a clickable table of contents, printable but not copyable or editable), all six MP3 narrations, and the music as a free extra. The PDF has no separate price and does not change the $277 à la carte total. When checkout opens and Stripe confirms payment, the files will be sent by email as they are actually ready: the EPUBs and protected reader PDFs when the finished editions exist, the narrations when they have been recorded, and the music links on December 23 for Spotify and Apple Music. Checkout stays closed until those finished book files are ready.</p>
-          <p>Payments are processed by Stripe on this site. Digital Grandpa does not receive or store card numbers, and does not hold your payment. Pay-over-time options such as Klarna, where shown, are offered by those companies to buyers who qualify.</p>
+          <p>Your purchase will include all six EPUBs, a 6×9 protected reader PDF for each book (a clickable table of contents, printable but not copyable or editable), all six MP3 narrations, and the music as a free extra. The PDF has no separate price and does not change the $277 à la carte total. Thank you. Your six EPUBs and protected reader PDFs will be emailed to you within 24 hours; MP3 narrations follow as each is recorded; the music arrives December 23 on Spotify and Apple Music.</p>
+          <p>Payments are processed by Stripe on this site. Digital Grandpa does not receive or store card numbers, and does not hold your payment. Beacon Momentum does not hold your payment. Publisher: Beacon Momentum LLC, Sheridan, Wyoming. Pay-over-time options such as Klarna, where shown, are offered by those companies to buyers who qualify.</p>
           <p>Purchase access is separate from optional Digital Grandpa updates. You can receive the files without agreeing to promotional messages.</p>
         </div>
         <div class="purchase-panel__action">
           <div class="purchase-panel__price">$99 <span>USD · one time · digital only</span></div>
-          <p class="draft-checkout-note"><strong>Opens November 30.</strong> Checkout is not open yet. The finished EPUBs, protected reader PDFs, and MP3 narrations are not ready for delivery, so no payment can be taken on this page. When the files are ready, you will pay on this page through Stripe. The music releases December 23 on Spotify and Apple Music.</p>
-          <form class="owned-checkout checkout-disabled" aria-disabled="true" onsubmit="return false;">
-            <div>
+          <p class="draft-checkout-note" data-before-open><strong>Opens at midnight Eastern.</strong> No payment can be taken on this page until then. The music releases December 23 on Spotify and Apple Music.</p>
+          <form class="owned-checkout checkout-disabled" data-founding-checkout data-checkout-form data-checkout-api="https://digital-grandpa-checkout-live.beacon-momentum-ecosystem-account.workers.dev" data-checkout-offer="porch-light-founding-year-digital" data-checkout-amount="9900" aria-disabled="true" novalidate>
+            <div data-checkout-contact>
               <label for="checkout-name">Your name</label>
-              <input id="checkout-name" type="text" name="name" autocomplete="name" maxlength="128" disabled>
-              <label for="checkout-email">Email for your files, when they are ready</label>
-              <input id="checkout-email" name="email" type="email" autocomplete="email" maxlength="320" disabled>
-              <label class="checkout-consent"><input name="policyAccepted" type="checkbox" disabled> <span>I have read the <a href="porch-light-policies.html#reader-terms" target="_blank" rel="noopener">reader terms</a>, the <a href="porch-light-policies.html#founding-year">founding-year package addendum</a>, the <a href="porch-light-policies.html#refunds" target="_blank" rel="noopener">refund-review policy</a>, and the <a href="porch-light-policies.html#privacy" target="_blank" rel="noopener">privacy treatment</a>.</span></label>
+              <input id="checkout-name" type="text" name="name" autocomplete="name" required maxlength="128" disabled>
+              <label for="checkout-email">Email for your files</label>
+              <input id="checkout-email" name="email" type="email" autocomplete="email" required maxlength="320" disabled>
+              <label class="checkout-consent"><input name="policyAccepted" type="checkbox" required disabled> <span>I have read the <a href="porch-light-policies.html#reader-terms" target="_blank" rel="noopener">reader terms</a>, the <a href="porch-light-policies.html#founding-year">founding-year package addendum</a>, the <a href="porch-light-policies.html#refunds" target="_blank" rel="noopener">refund-review policy</a>, and the <a href="porch-light-policies.html#privacy" target="_blank" rel="noopener">privacy treatment</a>.</span></label>
             </div>
-            <button class="button button--purchase" type="button" disabled>Opens November 30</button>
-            <p role="status" class="checkout-status">No payment can be taken until the finished files are ready for delivery. This offer then runs through December 31, 2026, at 11:59 PM Eastern Time.</p>
+            <div data-checkout-payment hidden>
+              <div class="checkout-secure-note">Card details go directly to Stripe’s secure payment form. Digital Grandpa does not receive or store your card number. Beacon Momentum does not hold your payment.</div>
+              <div data-payment-element class="stripe-payment-element"></div>
+            </div>
+            <button class="button button--purchase" type="button" data-checkout-submit disabled>Opens at midnight Eastern</button>
+            <p role="status" aria-live="polite" class="checkout-status" data-checkout-status>No payment can be taken until midnight Eastern. This offer then runs through December 31, 2026, at 11:59 PM Eastern Time.</p>
           </form>
+          <script>
+            (function () {
+              var openAt = Date.parse("2026-11-30T05:00:00Z");
+              function openCheckout() {
+                document.querySelectorAll("[data-before-open]").forEach(function (node) { node.remove(); });
+                var form = document.querySelector("[data-founding-checkout]");
+                if (!form) return;
+                form.classList.remove("checkout-disabled");
+                form.removeAttribute("aria-disabled");
+                form.querySelectorAll("input, button").forEach(function (field) {
+                  field.disabled = false;
+                  field.removeAttribute("disabled");
+                });
+                var button = form.querySelector("[data-checkout-submit]");
+                if (button) {
+                  button.type = "submit";
+                  button.textContent = "Continue to secure payment";
+                }
+                var status = form.querySelector("[data-checkout-status]");
+                if (status && /midnight Eastern/.test(status.textContent)) status.textContent = "";
+              }
+              function arm() {
+                if (Date.now() >= openAt) openCheckout();
+                else setTimeout(arm, Math.min(1000, Math.max(0, openAt - Date.now())));
+              }
+              arm();
+            })();
+          </script>
           <p class="policy-links"><a href="porch-light-policies.html#refunds">Refund review</a> <span aria-hidden="true">·</span> <a href="porch-light-policies.html#privacy">Privacy</a> <span aria-hidden="true">·</span> <a href="support.html#reader-access">Reader access help</a></p>
         </div>
       </div>
@@ -257,7 +291,7 @@
         </ul>
       </div>
     </div>
-    <div class="footer__base">© <span data-year>2026</span> Digital Grandpa · A distinct Porch Light Library property in the Beacon Momentum LLC family. Checkout opens November 30, once the finished files are ready for delivery.</div>
+    <div class="footer__base">© <span data-year>2026</span> Digital Grandpa · A distinct Porch Light Library property in the Beacon Momentum LLC family. <span data-before-open>Opens at midnight Eastern.</span> Publisher: Beacon Momentum LLC, Sheridan, Wyoming. The Watch: Beacon Momentum's membership</div>
   </footer>
 </body>
 </html>

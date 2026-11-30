@@ -5,6 +5,9 @@
   if (!form) return;
 
   const apiBase = String(form.dataset.checkoutApi || "").replace(/\/$/, "");
+  const offer = String(form.dataset.checkoutOffer || "");
+  const expectedAmount = Number(form.dataset.checkoutAmount || 29700);
+  const foundingYear = offer === "porch-light-founding-year-digital";
   const contactStep = form.querySelector("[data-checkout-contact]");
   const paymentStep = form.querySelector("[data-checkout-payment]");
   const status = form.querySelector("[data-checkout-status]");
@@ -13,6 +16,7 @@
   const nameField = form.querySelector("[name='name']");
   const emailField = form.querySelector("[name='email']");
   const policyField = form.querySelector("[name='policyAccepted']");
+  const deliveryLine = "Thank you. Your six EPUBs and protected reader PDFs will be emailed to you within 24 hours; MP3 narrations follow as each is recorded; the music arrives December 23 on Spotify and Apple Music.";
 
   const state = { stripe: null, elements: null, initialized: false };
 
@@ -29,7 +33,9 @@
   if (new URLSearchParams(window.location.search).get("purchase") === "processing") {
     submit.disabled = true;
     submit.setAttribute("aria-disabled", "true");
-    setStatus("Your payment is being verified securely. Reader access is granted only after Stripe’s signed confirmation. Please check the delivery email shortly; if it does not arrive, use Reader access help.");
+    setStatus(foundingYear
+      ? `Your payment is being verified securely. ${deliveryLine} Payment is processed by Stripe. Beacon Momentum does not hold your payment.`
+      : "Your payment is being verified securely. Reader access is granted only after Stripe’s signed confirmation. Please check the delivery email shortly; if it does not arrive, use Reader access help.");
     return;
   }
 
@@ -55,20 +61,24 @@
     if (!apiBase) throw new Error("checkout_configuration_missing");
     if (!window.Stripe) throw new Error("stripe_library_unavailable");
 
-    const config = await request("/api/checkout/config", { method: "GET" });
+    const configPath = offer ? `/api/checkout/config?offer=${encodeURIComponent(offer)}` : "/api/checkout/config";
+    const config = await request(configPath, { method: "GET" });
     if (!config.ready || config.mode !== "live" || !config.publishableKey) throw new Error("checkout_not_ready");
-    if (config.amount !== 29700 || config.currency !== "usd") throw new Error("checkout_amount_mismatch");
+    if (config.amount !== expectedAmount || config.currency !== "usd") throw new Error("checkout_amount_mismatch");
+    if (foundingYear && config.windowOpen === false) throw new Error("offer_window_closed");
 
+    const paymentBody = {
+      name: nameField.value.trim(),
+      email: emailField.value.trim(),
+      policyAccepted: policyField.checked,
+      checkoutAttemptId: checkoutAttemptId(),
+    };
+    if (offer) paymentBody.offer = offer;
     const payment = await request("/api/checkout/payment-intent", {
       method: "POST",
-      body: JSON.stringify({
-        name: nameField.value.trim(),
-        email: emailField.value.trim(),
-        policyAccepted: policyField.checked,
-        checkoutAttemptId: checkoutAttemptId(),
-      }),
+      body: JSON.stringify(paymentBody),
     });
-    if (payment.amount !== 29700 || payment.currency !== "usd" || !payment.clientSecret) throw new Error("payment_setup_failed");
+    if (payment.amount !== expectedAmount || payment.currency !== "usd" || !payment.clientSecret) throw new Error("payment_setup_failed");
 
     state.stripe = window.Stripe(config.publishableKey);
     state.elements = state.stripe.elements({
@@ -84,8 +94,10 @@
 
     contactStep.hidden = true;
     paymentStep.hidden = false;
-    submit.textContent = "Complete secure $297 purchase";
-    setStatus("Payment details are handled securely by Stripe. Digital Grandpa does not receive or store card numbers.");
+    submit.textContent = foundingYear ? "Complete secure $99 purchase" : "Complete secure $297 purchase";
+    setStatus(foundingYear
+      ? "Payment details are handled securely by Stripe. Digital Grandpa does not receive or store card numbers. Beacon Momentum does not hold your payment."
+      : "Payment details are handled securely by Stripe. Digital Grandpa does not receive or store card numbers.");
   }
 
   async function confirmPayment() {
@@ -103,11 +115,15 @@
 
     if (paymentIntent?.status === "succeeded") {
       paymentStep.hidden = true;
-      setStatus("Payment received. Secure reader access is now being verified. Please check the delivery email shortly; if it does not arrive, use Reader access help.", "success");
+      setStatus(foundingYear
+        ? `${deliveryLine} Payment was processed by Stripe. Beacon Momentum does not hold your payment.`
+        : "Payment received. Secure reader access is now being verified. Please check the delivery email shortly; if it does not arrive, use Reader access help.", "success");
       return;
     }
 
-    setStatus("Your payment is processing. Secure reader access is granted only after Stripe’s verified server confirmation.", "info");
+    setStatus(foundingYear
+      ? `Your payment is processing. ${deliveryLine} Payment is processed by Stripe. Beacon Momentum does not hold your payment.`
+      : "Your payment is processing. Secure reader access is granted only after Stripe’s verified server confirmation.", "info");
   }
 
   form.addEventListener("submit", async (event) => {
@@ -124,6 +140,7 @@
       const message = {
         checkout_not_ready: "Secure checkout is not ready yet. No payment has been taken. Please try again shortly or use Reader access help.",
         checkout_amount_mismatch: "Checkout configuration could not be verified. No payment has been taken.",
+        offer_window_closed: "This founding-year thank-you is offered November 30 through December 31, 2026 (11:59 PM Eastern). No payment has been taken.",
         stripe_library_unavailable: "Stripe’s secure payment form did not load. Please check your connection and try again.",
         invalid_checkout_request: "Please complete the required name, email, and policy acknowledgement before continuing.",
       }[code] || "Secure checkout could not be started. No payment has been taken. Please try again or use Reader access help.";
