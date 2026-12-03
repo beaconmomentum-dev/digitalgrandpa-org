@@ -214,3 +214,9 @@ p { margin: 0 0 1rem; }
   .two-column-cards, .inclusion-grid { grid-template-columns: 1fr; }
   .owned-checkout { gap: .85rem; }
 }
+
+/* Manrope's common ligature draws "(c)" as a copyright mark. */
+#about-the-author {
+  font-feature-settings: "calt" 0, "liga" 0;
+  font-variant-ligatures: no-common-ligatures no-contextual;
+}
