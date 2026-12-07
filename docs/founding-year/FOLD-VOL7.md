@@ -8,7 +8,7 @@ The Work You Still Carry is Volume 7 of the Porch Light Library, inside the $99 
 
 The old $297 sales page is archived at `archive/2026-12-06-work-you-still-carry/`. It is not deleted. `/the-work-you-still-carry` and `/the-work-you-still-carry.html` are a static meta-refresh stub to `/volume-7.html` (`noindex,follow`, a canonical link, and a visible fallback link). That is the temporary redirect. A real 301 waits until the domain is proxied on Cloudflare, and it should send those same paths to `/volume-7.html`.
 
-`public/volume-7.html` is the individual listing, on the same pattern as the other volumes’ cards and prices. The listed price is $49. The page has no checkout and no new Stripe price. It says what exists today and what does not.
+`public/volume-7.html` is the individual listing. As of December 7, 2026 it sells Volume 7 for $49 through its own Stripe checkout; see `VOL7-STANDALONE.md`. (This note describes the fold as first merged, when the page had no checkout.)
 
 Nothing in this pull request edits the Cloudflare worker, D1, Stripe, DNS, or the droplet.
 
