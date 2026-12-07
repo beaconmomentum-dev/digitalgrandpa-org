@@ -16,7 +16,7 @@
   const nameField = form.querySelector("[name='name']");
   const emailField = form.querySelector("[name='email']");
   const policyField = form.querySelector("[name='policyAccepted']");
-  const deliveryLine = "Thank you. Your private library page with all six EPUBs and reader PDFs is on its way to your email now; narrations appear there as each is recorded, and the music links on December 23.";
+  const deliveryLine = "Thank you. Your private library page with all seven EPUBs and reader PDFs is on its way to your email now; narrations for Volumes 1 through 6 appear there as each is recorded, and the music links on December 23.";
 
   const state = { stripe: null, elements: null, initialized: false };
 
