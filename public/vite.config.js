@@ -31,6 +31,10 @@ function copyFoundingYearPackage() {
         path.resolve(__dirname, 'founding-year-thank-you.html'),
         path.join(dist, 'founding-year-thank-you.html'),
       )
+      fs.copyFileSync(
+        path.resolve(__dirname, 'volume-7.html'),
+        path.join(dist, 'volume-7.html'),
+      )
       fs.cpSync(
         path.resolve(__dirname, 'founding-year-assets'),
         path.join(dist, 'founding-year-assets'),
@@ -84,7 +88,6 @@ export default defineConfig({
         resources: path.resolve(__dirname, 'resources.html'),
         about: path.resolve(__dirname, 'about.html'),
         support: path.resolve(__dirname, 'support.html'),
-        theWorkYouStillCarry: path.resolve(__dirname, 'the-work-you-still-carry.html'),
         porchLightPolicies: path.resolve(__dirname, 'porch-light-policies.html'),
         books: path.resolve(__dirname, 'books.html'),
         booksThankYou: path.resolve(__dirname, 'books-thank-you.html'),

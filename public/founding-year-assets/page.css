@@ -7,7 +7,10 @@
 .window-bar__inner{width:min(1160px,calc(100% - 2rem));margin:auto;padding:.82rem 0;color:var(--ink);font-size:.9rem}
 .product-hero .button--quiet{border-color:rgba(237,243,250,.35);color:#edf3fa}
 .product-hero .button--quiet:hover{background:rgba(255,255,255,.08)}
-.book-shelf{display:grid;grid-template-columns:repeat(6,1fr);gap:1rem;margin-top:1.6rem}
+.book-shelf{display:grid;grid-template-columns:repeat(7,1fr);gap:1rem;margin-top:1.6rem}
+.book-shelf--one{grid-template-columns:minmax(140px,200px);max-width:200px}
+a.book-card{color:inherit;text-decoration:none}
+.availability{display:inline-block;margin:0 0 .85rem;padding:.4rem .7rem;background:#f5ead5;border:1px solid rgba(130,80,26,.35);color:var(--ink);font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .book-card{margin:0;background:transparent}
 .book-card img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:2px;box-shadow:8px 10px 0 rgba(16,34,61,.12)}
 .book-card figcaption{margin:.7rem 0 0;font-size:.82rem;line-height:1.35}
@@ -17,7 +20,7 @@
 .value-table td:last-child,.value-table th:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:1rem}
 .value-table tfoot td{border-bottom:0;padding-top:1rem;font-family:Georgia,serif;font-size:1.15rem}
 .value-note{color:var(--ink-soft);font-size:.92rem}
-.print-prices{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:1.25rem 0}
+.print-prices{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:1.25rem 0}
 .print-prices div{background:var(--white);padding:1.15rem 1.2rem}
 .print-prices strong{display:block;font:700 1.35rem/1.1 Georgia,serif;margin:.35rem 0 .2rem}
 .print-prices span{color:var(--ink-soft);font-size:.88rem}
