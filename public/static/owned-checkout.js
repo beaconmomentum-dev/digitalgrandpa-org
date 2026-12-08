@@ -100,7 +100,7 @@
 
     contactStep.hidden = true;
     paymentStep.hidden = false;
-    submit.textContent = vol7 ? "Complete secure $49 purchase" : foundingYear ? "Complete secure $99 purchase" : "Complete secure $297 purchase";
+    submit.textContent = vol7 ? "Complete secure $29.95 purchase" : foundingYear ? "Complete secure $99 purchase" : "Complete secure $297 purchase";
     setStatus(hostedOffer
       ? "Payment details are handled securely by Stripe. Digital Grandpa does not receive or store card numbers. Beacon Momentum does not hold your payment."
       : "Payment details are handled securely by Stripe. Digital Grandpa does not receive or store card numbers.");

@@ -39,6 +39,9 @@ function copyFoundingYearPackage() {
         path.resolve(__dirname, 'volume-7-thank-you.html'),
         path.join(dist, 'volume-7-thank-you.html'),
       )
+      for (const page of ['books.html', 'volume-1.html', 'volume-2.html', 'volume-3.html', 'volume-4.html', 'volume-5.html', 'volume-6.html']) {
+        fs.copyFileSync(path.resolve(__dirname, page), path.join(dist, page))
+      }
       fs.cpSync(
         path.resolve(__dirname, 'founding-year-assets'),
         path.join(dist, 'founding-year-assets'),
@@ -93,7 +96,7 @@ export default defineConfig({
         about: path.resolve(__dirname, 'about.html'),
         support: path.resolve(__dirname, 'support.html'),
         porchLightPolicies: path.resolve(__dirname, 'porch-light-policies.html'),
-        books: path.resolve(__dirname, 'books.html'),
+        // books.html is the Porch Light library index (Dec 7, 2026): copied as-is after the build, like volume-7.html.
         booksThankYou: path.resolve(__dirname, 'books-thank-you.html'),
       },
     },
