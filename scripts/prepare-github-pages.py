@@ -129,6 +129,8 @@ shutil.copy2(founding_year, DIST / "founding-year.html")
 shutil.copy2(PUBLIC / "founding-year-thank-you.html", DIST / "founding-year-thank-you.html")
 shutil.copy2(PUBLIC / "volume-7.html", DIST / "volume-7.html")
 shutil.copy2(PUBLIC / "volume-7-thank-you.html", DIST / "volume-7-thank-you.html")
+for _page in ("books.html", "volume-1.html", "volume-2.html", "volume-3.html", "volume-4.html", "volume-5.html", "volume-6.html"):
+    shutil.copy2(PUBLIC / _page, DIST / _page)
 shutil.copytree(founding_assets, DIST / "founding-year-assets", dirs_exist_ok=True)
 
 # Preserve static assets exactly on GitHub Pages without Jekyll processing.
