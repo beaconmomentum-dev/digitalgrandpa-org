@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Thank you · Volume 3, It’s the Little Things · Digital Grandpa</title>
+  <meta name="robots" content="noindex, nofollow"/>
+  <meta name="referrer" content="no-referrer"/>
+  <link rel="icon" href="founding-year-assets/favicon.svg" sizes="any" type="image/svg+xml"/>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="founding-year-assets/dg-foundation.css"/>
+  <link rel="stylesheet" href="founding-year-assets/page.css"/>
+  <style>
+    .ty{max-width:720px;margin:0 auto;padding:48px 20px 64px}
+    .ty h1{font-size:clamp(1.8rem,4vw,2.6rem);margin:.3rem 0 1rem}
+    .ty .panel{background:#fff;border-radius:12px;padding:20px 22px;margin:18px 0;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+    .ty .status[data-state="error"]{color:#9b1c1c}
+  </style>
+</head>
+<body>
+  <main id="main" class="ty" data-thank-you data-checkout-api="https://digital-grandpa-checkout-live.beacon-momentum-ecosystem-account.workers.dev">
+    <p class="eyebrow">The Porch Light Library · Volume 3</p>
+    <h1>Thank you.</h1>
+    <div class="panel">
+      <p class="status" data-status role="status" aria-live="polite">Confirming your payment with Stripe…</p>
+      <p data-open hidden><a class="button button--purchase" data-library-link href="#">Open my library</a></p>
+      <p data-after hidden>We've also emailed this link to you. Bookmark the library page; it's yours to keep.</p>
+    </div>
+    <div class="panel">
+      <p><strong>What's in your purchase:</strong> It’s the Little Things, Volume 3 of the Porch Light Library, as an EPUB and a print-friendly reader PDF, plus the narration of the full book in my own voice (one MP3 zip, a track per chapter). Each EPUB and PDF carries your name, and each file can be downloaded up to five times, so save a copy once it's on your device. There is no print edition in this purchase.</p>
+      <p>Trouble? Write to <a href="mailto:support@beaconmomentum.com?subject=Digital%20Grandpa%20Volume%203">support@beaconmomentum.com</a> with “Digital Grandpa Volume 3” in the subject and a person will help.</p>
+      <p>If you're in crisis in the United States, call or text 988, any hour.</p>
+    </div>
+    <p class="fine">Payment was processed by Stripe. Digital Grandpa does not receive or store card numbers, and Beacon Momentum does not hold your payment. Publisher: Beacon Momentum LLC, Sheridan, Wyoming.</p>
+  </main>
+  <script>
+  (function () {
+    "use strict";
+    var root = document.querySelector("[data-thank-you]");
+    var api = String(root.getAttribute("data-checkout-api") || "").replace(/\/$/, "");
+    var statusEl = root.querySelector("[data-status]");
+    var params = new URLSearchParams(window.location.search);
+    var pi = params.get("payment_intent") || "";
+    var secret = params.get("payment_intent_client_secret") || "";
+    var redirectStatus = params.get("redirect_status");
+    function say(text, state) { statusEl.textContent = text; statusEl.setAttribute("data-state", state || "info"); }
+    // Keep the client secret out of the address bar and history once read.
+    if (window.history && window.history.replaceState) window.history.replaceState(null, "", window.location.pathname);
+    if (!pi || !secret) { say("We couldn't find your payment details on this page. If you paid, your library link is on its way to your email. If it doesn't arrive within an hour, please write to support@beaconmomentum.com.", "error"); return; }
+    if (redirectStatus === "failed") { say("Stripe didn't complete this payment, so nothing was charged. You can go back and try again.", "error"); return; }
+    var tries = 0;
+    function check() {
+      tries += 1;
+      var url = api + "/api/checkout/library-link?payment_intent=" + encodeURIComponent(pi) + "&client_secret=" + encodeURIComponent(secret);
+      fetch(url, { credentials: "omit" }).then(function (r) { return r.json(); }).then(function (data) {
+        if (data && data.ready && data.url) {
+          say("Your payment is confirmed and your files are ready.", "success");
+          var a = root.querySelector("[data-library-link]"); a.href = data.url;
+          root.querySelector("[data-open]").hidden = false;
+          root.querySelector("[data-after]").hidden = false;
+          return;
+        }
+        if (data && data.status === "not_paid") { say("Stripe hasn't confirmed this payment, so no charge was made. You can go back and try again.", "error"); return; }
+        if (tries < 20) { say(data && data.status === "processing" ? "Your bank is still processing the payment. This page will update by itself." : "Payment received. Getting your library ready…", "info"); setTimeout(check, tries < 6 ? 2000 : 6000); return; }
+        say("Your payment went through. Your library link is on its way to your email. If it doesn't arrive within an hour, please write to support@beaconmomentum.com.", "info");
+      }).catch(function () {
+        if (tries < 20) { setTimeout(check, 4000); return; }
+        say("Your library link is on its way to your email. If it doesn't arrive within an hour, please write to support@beaconmomentum.com.", "info");
+      });
+    }
+    check();
+  })();
+  </script>
+</body>
+</html>

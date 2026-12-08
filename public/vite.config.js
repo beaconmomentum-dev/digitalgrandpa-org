@@ -39,7 +39,8 @@ function copyFoundingYearPackage() {
         path.resolve(__dirname, 'volume-7-thank-you.html'),
         path.join(dist, 'volume-7-thank-you.html'),
       )
-      for (const page of ['books.html', 'volume-1.html', 'volume-2.html', 'volume-3.html', 'volume-4.html', 'volume-5.html', 'volume-6.html']) {
+      for (const page of ['books.html', 'volume-1.html', 'volume-2.html', 'volume-3.html', 'volume-4.html', 'volume-5.html', 'volume-6.html',
+        'volume-1-thank-you.html', 'volume-2-thank-you.html', 'volume-3-thank-you.html', 'volume-4-thank-you.html', 'volume-5-thank-you.html', 'volume-6-thank-you.html']) {
         fs.copyFileSync(path.resolve(__dirname, page), path.join(dist, page))
       }
       fs.cpSync(
