@@ -19,6 +19,8 @@
   <link rel="icon" href="founding-year-assets/favicon.svg" sizes="any" type="image/svg+xml"/>
   <link rel="stylesheet" href="founding-year-assets/dg-foundation.css"/>
   <link rel="stylesheet" href="founding-year-assets/page.css"/>
+  <script defer src="https://js.stripe.com/v3/"></script>
+  <script defer src="owned-checkout.js"></script>
   <script defer src="founding-year-assets/dg-foundation.js"></script>
 </head>
 <body>
@@ -54,10 +56,10 @@
           <h1 id="volume-title">Storm Navigator’s Guide</h1>
           <p class="lede">A companion for someone whose life has changed course: a layoff, a diagnosis, a divorce, a prison sentence, a death, a slow slide you didn’t see until you were in it.</p>
           <div class="hero-actions">
-            <a class="button button--light" href="#options">See the options</a>
-            <a class="button button--quiet" href="#about-book">About this book</a>
+            <a class="button button--light" href="#purchase">Buy digital only · $29.95</a>
+            <a class="button button--quiet" href="#options">See the options</a>
           </div>
-          <p class="product-assurance">Two ways to own this book: digital only, or everything together with the paperback. Everything together is coming soon. No countdown, and no date promised for print.</p>
+          <p class="product-assurance">Digital only is available now: $29.95, one time, paid on this page through Stripe. Everything together, with the paperback, is coming soon. No countdown, and no date promised for print.</p>
         </div>
         <figure class="hero-cover">
           <img src="founding-year-assets/covers/01-storm.jpg" alt="Cover of Storm Navigator’s Guide, volume 1 of The Porch Light Library." width="480" height="720"/>
@@ -72,7 +74,7 @@
         <h2 id="options-title">Two options for Volume 1.</h2>
         <div class="option-grid">
           <article class="option-card option-card--digital" aria-labelledby="opt-digital-1">
-            <div class="option-card__status option-card__status--soon">Digital checkout not open yet</div>
+            <div class="option-card__status option-card__status--open">Available now</div>
             <h3 id="opt-digital-1">Digital only</h3>
             <div class="option-card__price">$29.95 <small>USD · one time</small></div>
             <p class="option-card__lead">The book to read, and to hear in my own voice.</p>
@@ -83,6 +85,26 @@
             </ul>
             <p class="option-card__fine">Delivered on your private library page, the same way the $99 founding-year package is delivered. Each EPUB and PDF carries your name.</p>
             <p class="option-card__foot">No paperback in this option.</p>
+            <div class="option-card__checkout" id="purchase" aria-labelledby="purchase-title">
+              <h4 id="purchase-title">Buy digital only · $29.95</h4>
+              <form class="owned-checkout" data-checkout-form data-checkout-api="https://digital-grandpa-checkout-live.beacon-momentum-ecosystem-account.workers.dev" data-checkout-offer="pl1-digital" data-checkout-amount="2995" novalidate>
+                <div data-checkout-contact>
+                  <label for="checkout-name">Your name</label>
+                  <input id="checkout-name" type="text" name="name" autocomplete="name" required maxlength="128">
+                  <label for="checkout-email">Email for your files</label>
+                  <input id="checkout-email" name="email" type="email" autocomplete="email" required maxlength="320">
+                  <label class="checkout-consent"><input name="policyAccepted" type="checkbox" required> <span>I have read the <a href="porch-light-policies.html#reader-terms" target="_blank" rel="noopener">reader terms</a>, the <a href="porch-light-policies.html#refunds" target="_blank" rel="noopener">refund-review policy</a>, and the <a href="porch-light-policies.html#privacy" target="_blank" rel="noopener">privacy treatment</a>.</span></label>
+                </div>
+                <div data-checkout-payment hidden>
+                  <div class="checkout-secure-note">Card details go directly to Stripe’s secure payment form. Digital Grandpa does not receive or store your card number. Beacon Momentum does not hold your payment.</div>
+                  <div data-payment-element class="stripe-payment-element"></div>
+                </div>
+                <button class="button button--purchase" type="submit" data-checkout-submit>Continue to secure payment</button>
+                <p role="status" aria-live="polite" class="checkout-status" data-checkout-status></p>
+              </form>
+              <p class="option-card__fine">Payments are processed by Stripe on this site. Digital Grandpa does not receive or store card numbers, and does not hold your payment. Beacon Momentum does not hold your payment. Publisher: Beacon Momentum LLC, Sheridan, Wyoming. Each file can be downloaded up to five times, so save a copy once it is on your device. Purchase access is separate from optional Digital Grandpa updates.</p>
+              <p class="policy-links"><a href="porch-light-policies.html#refunds">Refund review</a> <span aria-hidden="true">·</span> <a href="porch-light-policies.html#privacy">Privacy</a> <span aria-hidden="true">·</span> <a href="support.html#reader-access">Reader access help</a></p>
+            </div>
           </article>
 
           <article class="option-card option-card--together" aria-labelledby="opt-together-1">
@@ -133,7 +155,7 @@
         <div><div class="eyebrow">Questions before you decide</div><h2>Clear answers, without the runaround.</h2></div>
         <div class="faq-list">
           <details open><summary>What comes with the digital-only option?</summary><p>The EPUB, the 6×9 protected reader PDF, and the MP3 narration of Storm Navigator’s Guide, read in my own voice. No paperback.</p></details>
-          <details><summary>Can I buy the digital-only option now?</summary><p>Not yet. The digital checkout for Volumes 1 through 6 is not open. Through December 31, 2026 (11:59 PM Eastern), this book is included in the <a href="founding-year.html">$99 founding-year package</a>.</p></details>
+          <details><summary>Can I buy the digital-only option now?</summary><p>Yes. It is $29.95, one time. You pay on this page through Stripe, and a link to your private library page is emailed to you right after payment. If you already bought the <a href="founding-year.html">$99 founding-year package</a>, Volume 1 is already in your library.</p></details>
           <details><summary>What is “everything together”?</summary><p>The paperback plus the EPUB, the reader PDF, and the narration, for $55.95. It is coming soon, because the paperback is not for sale yet.</p></details>
           <details><summary>Can I buy just the paperback?</summary><p>Not yet. The planned price for the paperback alone is $33.95. Print sets: Volumes 1–6 for $165, and all seven books for $189, when print is offered. See <a href="books.html#print">print prices</a>.</p></details>
           <details><summary>Is the $99 founding-year package a better deal?</summary><p>Through December 31, 2026 (11:59 PM Eastern), yes, if you want more than one book. It includes all seven books digitally, the narrations for Volumes 1 through 6, and the music. Hard copies are not included.</p></details>
