@@ -329,7 +329,45 @@ p { margin: 0 0 1rem; }
   .preview-banner { text-align: left; }
 }
 
-  </style>
+  
+/* No AI slop badge. The mark keeps its own white disc and red #D7261E on the existing footer. */
+.footer__ai {
+  display: flex;
+  align-items: center;
+  gap: .85rem 1rem;
+  margin: 0 0 .85rem;
+  color: #d8e4f1;
+  font-size: .95rem;
+  line-height: 1.45;
+  text-decoration: none;
+}
+.footer .footer__ai { color: #d8e4f1; }
+.footer__ai:hover,
+.footer__ai:focus-visible { color: #fffdf8; }
+.footer__ai-badge {
+  display: block;
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+}
+.footer__ai-line { min-width: 0; }
+.footer__ai:hover .footer__ai-line,
+.footer__ai:focus-visible .footer__ai-line {
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+.footer--disclosure .footer__base { border-top: 0; }
+#how-i-use-ai { scroll-margin-top: 6rem; }
+
+@media (max-width: 560px) {
+  .footer__ai {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .55rem;
+  }
+  .footer__ai-badge { width: 56px; height: 56px; }
+}
+</style>
   <script defer src="draft-page.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -417,7 +455,12 @@ p { margin: 0 0 1rem; }
       <div><h2>Explore</h2><ul><li><a href="index.html">Library preview</a></li><li><a href="../founding-year.html">Founding-year package</a></li><li><a href="../field-notes.html">Field Notes</a></li></ul></div>
       <div><h2>Reader care</h2><ul><li><a href="../support.html">Support &amp; Policies</a></li><li><a href="../porch-light-policies.html">Reader policies</a></li><li><a href="https://beaconmomentum.com" rel="external">Beacon Momentum</a></li></ul></div>
     </div>
-    <div class="footer__base">© <span data-year></span> Digital Grandpa · A distinct Porch Light Library property in the Beacon Momentum LLC family.</div>
+    <div class="footer__base">
+    <a class="footer__ai" href="/about#how-i-use-ai" aria-label="No AI slop: red prohibition circle over the words &quot;AI slop&quot;. Our content is written or approved by Bob Burr. Read how I use AI.">
+      <img class="footer__ai-badge" src="/no-ai-slop-badge.svg" width="64" height="64" alt="No AI slop: red prohibition circle over the words &quot;AI slop&quot;. Our content is written or approved by Bob Burr.">
+      <span class="footer__ai-line">Written or approved by Bob Burr, every word. AI tools help with research and production, and where you see Bob on video, it's his own digital avatar speaking words he approved.</span>
+    </a>
+    © <span data-year></span> Digital Grandpa · A distinct Porch Light Library property in the Beacon Momentum LLC family.</div>
   </footer>
 </body>
 </html>
