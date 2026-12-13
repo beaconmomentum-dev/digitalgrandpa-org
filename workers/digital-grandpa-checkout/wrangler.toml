@@ -20,3 +20,15 @@ persist = true
 binding = "DG_CHECKOUT_DB"
 database_name = "digital-grandpa-checkout-test"
 database_id = "56dfb679-2040-4075-8663-d414293eed33"
+
+# Required by `npx wrangler preview` (Cloudflare Workers Builds on pull requests).
+# Previews do not inherit top-level vars or D1. This block stays on the test database.
+[previews.vars]
+CHECKOUT_MODE = "test"
+ALLOWED_ORIGINS = "https://digitalgrandpa.org,https://www.digitalgrandpa.org"
+HIGHLEVEL_API_VERSION = "v3"
+
+[[previews.d1_databases]]
+binding = "DG_CHECKOUT_DB"
+database_name = "digital-grandpa-checkout-test"
+database_id = "56dfb679-2040-4075-8663-d414293eed33"
