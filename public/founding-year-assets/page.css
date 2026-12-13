@@ -119,3 +119,25 @@ a.book-card{color:inherit;text-decoration:none}
 .option-card__checkout{margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid var(--line)}
 .option-card__checkout h4{margin:0 0 .2rem;font:700 1.15rem/1.25 Georgia,serif;color:var(--ink)}
 .option-card__checkout .owned-checkout{margin-top:.6rem}
+
+/* The Light Kept Traveling free download page. */
+.hero-cover--square img{aspect-ratio:1/1}
+.song-stack{display:grid;gap:2.5rem;margin-top:1.6rem}
+.song-block{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr);gap:1.4rem;align-items:start}
+.song-kicker{margin:0 0 .2rem;color:var(--amber-deep);font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.video-frame{position:relative;aspect-ratio:16/9;margin:.4rem 0 1rem;background:#10223d}
+.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ep-form{max-width:640px}
+.hp-field{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.download-song{margin:1.4rem 0 0;padding-top:1rem;border-top:1px solid var(--line)}
+.download-list{display:flex;flex-wrap:wrap;gap:.6rem}
+.download-list a span{margin-left:.35rem;font-weight:600}
+.amount-choices{display:flex;flex-wrap:wrap;gap:.6rem;margin:.2rem 0 1rem}
+.amount-choice{min-width:4.5rem}
+.amount-choice[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* Author display rules would otherwise override the hidden attribute. */
+[hidden]{display:none !important}
+@media (max-width: 700px){
+  .song-block{grid-template-columns:1fr}
+  .song-cover{max-width:220px}
+}

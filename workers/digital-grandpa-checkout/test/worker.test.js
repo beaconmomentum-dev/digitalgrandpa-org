@@ -307,6 +307,184 @@ test("founding-year payment failure keeps the lead and never applies the purchas
   assert.equal(db.contacts.size, 1);
 });
 
+test("music support config is ready from Stripe and D1 alone and is not tax-deductible", async () => {
+  const unready = await worker.fetch(new Request("https://digitalgrandpa.org/api/checkout/config?offer=light-kept-traveling-support", {
+    headers: { origin: "https://digitalgrandpa.org" },
+  }), { CHECKOUT_MODE: "test" });
+  const unreadyBody = await unready.json();
+  assert.equal(unreadyBody.ready, false);
+  assert.equal(unreadyBody.amount, null);
+  assert.deepEqual(unreadyBody.suggested, [500, 1000, 2500]);
+  assert.equal(unreadyBody.amountMin, 100);
+  assert.equal(unreadyBody.taxDeductible, false);
+  assert.deepEqual(unreadyBody.missing, ["STRIPE_SECRET_KEY", "STRIPE_PUBLISHABLE_KEY", "STRIPE_WEBHOOK_SECRET", "DG_CHECKOUT_DB"]);
+
+  const ready = await worker.fetch(new Request("https://digitalgrandpa.org/api/checkout/config?offer=light-kept-traveling-support", {
+    headers: { origin: "https://digitalgrandpa.org" },
+  }), {
+    CHECKOUT_MODE: "test",
+    STRIPE_SECRET_KEY: "sk_test",
+    STRIPE_PUBLISHABLE_KEY: "pk_test_example",
+    STRIPE_WEBHOOK_SECRET: "whsec",
+    DG_CHECKOUT_DB: {},
+  });
+  const readyBody = await ready.json();
+  assert.equal(readyBody.ready, true);
+  assert.equal(readyBody.mode, "test");
+  assert.equal(readyBody.publishableKey, "pk_test_example");
+  assert.equal(readyBody.offer, "light-kept-traveling-support");
+});
+
+test("music support rejects amounts under $1 and never calls Stripe", async () => {
+  const calls = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => {
+    calls.push("stripe");
+    return new Response("{}", { status: 200 });
+  };
+  try {
+    const response = await worker.fetch(new Request("https://digitalgrandpa.org/api/checkout/payment-intent", {
+      method: "POST",
+      headers: { origin: "https://digitalgrandpa.org", "content-type": "application/json" },
+      body: JSON.stringify({
+        offer: "light-kept-traveling-support",
+        email: "listener@example.com",
+        amountCents: 50,
+        checkoutAttemptId: "6a89a42a-c445-4e84-8175-240fdbca5a3b",
+      }),
+    }), {
+      CHECKOUT_MODE: "test",
+      STRIPE_SECRET_KEY: "sk_test",
+      STRIPE_PUBLISHABLE_KEY: "pk_test_example",
+      STRIPE_WEBHOOK_SECRET: "whsec",
+      DG_CHECKOUT_DB: { prepare: () => ({ bind: () => ({ run: async () => ({}) }) }) },
+    });
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { error: "invalid_amount" });
+    assert.deepEqual(calls, []);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("music support payment intent uses the visitor amount in test mode and does not call HighLevel", async () => {
+  const { makeD1 } = await import("./shims.js");
+  const db = makeD1();
+  const calls = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    calls.push({ url: String(url), body: options?.body?.toString?.() || "" });
+    return new Response(JSON.stringify({ id: "pi_supportok", client_secret: "pi_supportok_secret_fixture" }), { status: 200 });
+  };
+  try {
+    const response = await worker.fetch(new Request("https://digitalgrandpa.org/api/checkout/payment-intent", {
+      method: "POST",
+      headers: { origin: "https://digitalgrandpa.org", "content-type": "application/json" },
+      body: JSON.stringify({
+        offer: "light-kept-traveling-support",
+        email: "Listener@Example.com",
+        name: "Pat",
+        amountCents: 1000,
+        checkoutAttemptId: "6a89a42a-c445-4e84-8175-240fdbca5a3b",
+      }),
+    }), {
+      CHECKOUT_MODE: "test",
+      STRIPE_SECRET_KEY: "sk_test",
+      STRIPE_PUBLISHABLE_KEY: "pk_test_example",
+      STRIPE_WEBHOOK_SECRET: "whsec",
+      DG_CHECKOUT_DB: db,
+    });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.amount, 1000);
+    assert.equal(body.offer, "light-kept-traveling-support");
+    assert.equal(calls.length, 1);
+    assert.match(calls[0].url, /api\.stripe\.com\/v1\/payment_intents$/);
+    assert.match(calls[0].body, /amount=1000/);
+    assert.match(calls[0].body, /metadata%5Boffer%5D=light-kept-traveling-support/);
+    assert.match(calls[0].body, /Not\+tax-deductible/);
+    assert.doesNotMatch(calls[0].url, /leadconnectorhq/);
+    const attempt = await db.prepare("SELECT policy_accepted, email, name FROM checkout_attempts WHERE checkout_attempt_id = ?").bind("6a89a42a-c445-4e84-8175-240fdbca5a3b").first();
+    assert.equal(attempt.policy_accepted, 0);
+    assert.equal(attempt.email, "listener@example.com");
+    assert.equal(attempt.name, "Pat");
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("music support webhook records the payment once and does not enroll a library or contact", async () => {
+  const { makeD1 } = await import("./shims.js");
+  const db = makeD1();
+  const env = {
+    CHECKOUT_MODE: "test",
+    STRIPE_SECRET_KEY: "sk_test",
+    STRIPE_PUBLISHABLE_KEY: "pk_test_example",
+    STRIPE_WEBHOOK_SECRET: "whsec_test_only",
+    DG_CHECKOUT_DB: db,
+  };
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ id: "pi_supportok", client_secret: "pi_supportok_secret_fixture" }), { status: 200 });
+  await worker.fetch(new Request("https://digitalgrandpa.org/api/checkout/payment-intent", {
+    method: "POST",
+    headers: { origin: "https://digitalgrandpa.org", "content-type": "application/json" },
+    body: JSON.stringify({
+      offer: "light-kept-traveling-support",
+      email: "listener@example.com",
+      amountCents: 500,
+      checkoutAttemptId: "6a89a42a-c445-4e84-8175-240fdbca5a3b",
+    }),
+  }), env);
+  globalThis.fetch = async (url) => {
+    throw new Error(`unexpected fetch ${url}`);
+  };
+  try {
+    const intent = {
+      id: "pi_supportok",
+      amount: 500,
+      currency: "usd",
+      status: "succeeded",
+      client_secret: "pi_supportok_secret_fixture",
+      metadata: {
+        offer: "light-kept-traveling-support",
+        offering: "light-kept-traveling-support",
+        amount: "500",
+        checkout_mode: "test",
+        checkout_attempt_id: "6a89a42a-c445-4e84-8175-240fdbca5a3b",
+        email: "listener@example.com",
+        name: "Supporter",
+      },
+    };
+    const ok = await signedEvent(env, { id: "evt_support_ok", type: "payment_intent.succeeded", data: { object: intent } });
+    assert.equal(ok.status, 200);
+    const row = await db.prepare("SELECT email, amount FROM music_support_payments WHERE payment_intent_id = ?").bind("pi_supportok").first();
+    assert.equal(row.email, "listener@example.com");
+    assert.equal(row.amount, 500);
+    assert.equal((await db.prepare("SELECT COUNT(*) n FROM founding_year_contacts").first()).n, 0);
+    const duplicate = await signedEvent(env, { id: "evt_support_ok", type: "payment_intent.succeeded", data: { object: intent } });
+    assert.equal(duplicate.status, 200);
+    assert.equal((await duplicate.json()).duplicate, true);
+    assert.equal((await db.prepare("SELECT COUNT(*) n FROM music_support_payments").first()).n, 1);
+
+    const mismatched = { ...intent, id: "pi_supportbad", amount: 100, metadata: { ...intent.metadata, amount: "500" } };
+    const ignored = await signedEvent(env, { id: "evt_support_bad", type: "payment_intent.succeeded", data: { object: mismatched } });
+    assert.equal(ignored.status, 200);
+    assert.equal((await db.prepare("SELECT COUNT(*) n FROM music_support_payments").first()).n, 1);
+
+    globalThis.fetch = async (url) => {
+      assert.match(String(url), /payment_intents\/pi_supportok$/);
+      return new Response(JSON.stringify(intent), { status: 200 });
+    };
+    const status = await worker.fetch(new Request("https://digitalgrandpa.org/api/checkout/support-status?payment_intent=pi_supportok&client_secret=pi_supportok_secret_fixture", {
+      headers: { origin: "https://digitalgrandpa.org" },
+    }), env);
+    assert.equal(status.status, 200);
+    assert.deepEqual(await status.json(), { ready: true, amount: 500, currency: "usd" });
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
 test("founding-year receipt names Stripe as the payment processor and the Sheridan publisher", () => {
   const text = internals.foundingReceiptText("Ada Reader");
   assert.match(text, /Thank you\. Your six EPUBs and protected reader PDFs will be emailed to you within 24 hours; MP3 narrations follow as each is recorded; the music arrives December 23 on Spotify and Apple Music\./);

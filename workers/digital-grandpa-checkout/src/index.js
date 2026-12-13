@@ -4,6 +4,10 @@ const OFFERING_KEY = "digital_grandpa_the_work_you_still_carry_2026";
 const AMOUNT_CENTS = 29_700;
 const FOUNDING_OFFER = "porch-light-founding-year-digital";
 const FOUNDING_AMOUNT_CENTS = 9_900;
+const SUPPORT_OFFER = "light-kept-traveling-support";
+const SUPPORT_MIN_CENTS = 100;
+const SUPPORT_MAX_CENTS = 50_000;
+const SUPPORT_SUGGESTED_CENTS = [500, 1_000, 2_500];
 const FOUNDING_SKU = "PL-ALL6-DIGITAL-FY2026";
 const FOUNDING_PURCHASE_TAG = "porch-light-founding-year-purchase";
 const FOUNDING_FAILED_TAG = "failed-authorization";
@@ -59,6 +63,16 @@ function missingFoundingCheckoutConfig(env) {
 
 function isFoundingOffer(offer) {
   return offer === FOUNDING_OFFER;
+}
+
+function isSupportOffer(offer) {
+  return offer === SUPPORT_OFFER;
+}
+
+function supportAmountCents(value) {
+  if (typeof value !== "number" || !Number.isInteger(value)) return null;
+  if (value < SUPPORT_MIN_CENTS || value > SUPPORT_MAX_CENTS) return null;
+  return value;
 }
 
 function newYorkStamp(date) {
@@ -184,14 +198,21 @@ async function createPaymentIntent(request, env) {
 
   const input = await parseJson(request);
   const founding = isFoundingOffer(input?.offer);
-  if (input?.offer && !founding) return json({ error: "unknown_offer" }, 400, origin);
-  if (founding) {
+  const support = isSupportOffer(input?.offer);
+  if (input?.offer && !founding && !support) return json({ error: "unknown_offer" }, 400, origin);
+  if (founding || support) {
     if (missingFoundingCheckoutConfig(env).length > 0) return json({ error: "checkout_not_ready" }, 503, origin);
   } else if (!checkoutReady(env)) {
     return json({ error: "checkout_not_ready" }, 503, origin);
   }
 
-  if (!input || !isEmail(input.email) || typeof input.name !== "string" || input.name.trim().length < 1 || input.name.trim().length > 128 || input.policyAccepted !== true || !isUUID(input.checkoutAttemptId)) {
+  const supportAmount = support ? supportAmountCents(input?.amountCents) : null;
+  if (support) {
+    const nameTooLong = typeof input?.name === "string" && input.name.trim().length > 128;
+    if (!input || !isEmail(input.email) || !isUUID(input.checkoutAttemptId) || supportAmount === null || nameTooLong) {
+      return json({ error: supportAmount === null && input && isEmail(input.email) ? "invalid_amount" : "invalid_checkout_request" }, 400, origin);
+    }
+  } else if (!input || !isEmail(input.email) || typeof input.name !== "string" || input.name.trim().length < 1 || input.name.trim().length > 128 || input.policyAccepted !== true || !isUUID(input.checkoutAttemptId)) {
     return json({ error: "invalid_checkout_request" }, 400, origin);
   }
   if (founding && !foundingWindowOpen(env)) return json({ error: "offer_window_closed" }, 403, origin);
@@ -200,21 +221,26 @@ async function createPaymentIntent(request, env) {
   if (existing?.payment_intent_id) return json({ error: "checkout_attempt_already_started" }, 409, origin);
 
   const email = input.email.trim().toLowerCase();
-  const name = input.name.trim();
-  const amount = founding ? FOUNDING_AMOUNT_CENTS : AMOUNT_CENTS;
+  const name = support
+    ? (typeof input.name === "string" && input.name.trim() ? input.name.trim() : "Supporter")
+    : input.name.trim();
+  const amount = support ? supportAmount : founding ? FOUNDING_AMOUNT_CENTS : AMOUNT_CENTS;
   await env.DG_CHECKOUT_DB.prepare(
-    "INSERT INTO checkout_attempts (checkout_attempt_id, email, name, policy_accepted, status) VALUES (?, ?, ?, 1, 'created') ON CONFLICT(checkout_attempt_id) DO NOTHING",
-  ).bind(input.checkoutAttemptId, email, name).run();
+    "INSERT INTO checkout_attempts (checkout_attempt_id, email, name, policy_accepted, status) VALUES (?, ?, ?, ?, 'created') ON CONFLICT(checkout_attempt_id) DO NOTHING",
+  ).bind(input.checkoutAttemptId, email, name, support ? 0 : 1).run();
 
   const form = new URLSearchParams({
     amount: String(amount),
     currency: CURRENCY,
     receipt_email: email,
-    description: founding
-      ? "Digital Grandpa — Porch Light Library founding-year digital package"
-      : "Digital Grandpa — The Work You Still Carry Reader & Listening Library",
+    description: support
+      ? "Digital Grandpa — Support the music (The Light Kept Traveling). Not tax-deductible."
+      : founding
+        ? "Digital Grandpa — Porch Light Library founding-year digital package"
+        : "Digital Grandpa — The Work You Still Carry Reader & Listening Library",
     "automatic_payment_methods[enabled]": "true",
-    "metadata[offering]": founding ? FOUNDING_OFFER : OFFERING_KEY,
+    "metadata[offering]": support ? SUPPORT_OFFER : founding ? FOUNDING_OFFER : OFFERING_KEY,
+    "metadata[amount]": String(amount),
     "metadata[checkout_attempt_id]": input.checkoutAttemptId,
     "metadata[checkout_mode]": env.CHECKOUT_MODE || "test",
   });
@@ -224,13 +250,19 @@ async function createPaymentIntent(request, env) {
     form.set("metadata[email]", email);
     form.set("metadata[name]", name);
   }
+  if (support) {
+    form.set("metadata[offer]", SUPPORT_OFFER);
+    form.set("metadata[email]", email);
+    form.set("metadata[name]", name);
+  }
 
   try {
-    const paymentIntent = await stripeRequest(env, "/payment_intents", form, `${founding ? "dg-fy" : "dg"}-${env.CHECKOUT_MODE || "test"}-${input.checkoutAttemptId}`);
+    const idempotencyPrefix = support ? "dg-support" : founding ? "dg-fy" : "dg";
+    const paymentIntent = await stripeRequest(env, "/payment_intents", form, `${idempotencyPrefix}-${env.CHECKOUT_MODE || "test"}-${input.checkoutAttemptId}`);
     await env.DG_CHECKOUT_DB.prepare(
       "UPDATE checkout_attempts SET payment_intent_id = ?, status = 'payment_intent_created', updated_at = CURRENT_TIMESTAMP WHERE checkout_attempt_id = ?",
     ).bind(paymentIntent.id, input.checkoutAttemptId).run();
-    return json({ clientSecret: paymentIntent.client_secret, amount, currency: CURRENCY, offer: founding ? FOUNDING_OFFER : OFFERING_KEY }, 200, origin);
+    return json({ clientSecret: paymentIntent.client_secret, amount, currency: CURRENCY, offer: support ? SUPPORT_OFFER : founding ? FOUNDING_OFFER : OFFERING_KEY }, 200, origin);
   } catch (error) {
     await env.DG_CHECKOUT_DB.prepare(
       "UPDATE checkout_attempts SET status = 'payment_intent_failed', updated_at = CURRENT_TIMESTAMP WHERE checkout_attempt_id = ?",
@@ -343,6 +375,50 @@ async function sendFoundingReceipt(env, email, name) {
   return "sent";
 }
 
+function supportPaymentMatches(paymentIntent, env) {
+  const amount = Number(paymentIntent?.amount);
+  const recorded = Number(paymentIntent?.metadata?.amount);
+  return Boolean(paymentIntent)
+    && paymentIntent.metadata?.offer === SUPPORT_OFFER
+    && paymentIntent.metadata?.checkout_mode === (env.CHECKOUT_MODE || "test")
+    && paymentIntent.currency === CURRENCY
+    && Number.isInteger(amount)
+    && amount === recorded
+    && amount >= SUPPORT_MIN_CENTS
+    && amount <= SUPPORT_MAX_CENTS;
+}
+
+async function supportSucceeded(env, event, paymentIntent) {
+  if (!supportPaymentMatches(paymentIntent, env) || paymentIntent.status !== "succeeded") return json({ received: true });
+  const eventClaim = await claimEvent(env, event.id);
+  if (eventClaim === "completed") return json({ received: true, duplicate: true });
+  if (eventClaim === "processing") return json({ received: false }, 409);
+
+  const email = String(paymentIntent.metadata?.email || "").trim().toLowerCase();
+  const attemptId = String(paymentIntent.metadata?.checkout_attempt_id || "");
+  if (!isEmail(email) || !isUUID(attemptId)) {
+    await finishFoundingEvent(env, event.id, "failed", "Support payment was missing an email");
+    return json({ received: false }, 500);
+  }
+
+  try {
+    await env.DG_CHECKOUT_DB.prepare(
+      "INSERT INTO music_support_payments (payment_intent_id, checkout_attempt_id, email, amount, currency) VALUES (?, ?, ?, ?, ?) ON CONFLICT(payment_intent_id) DO NOTHING",
+    ).bind(paymentIntent.id, attemptId, email, paymentIntent.amount, CURRENCY).run();
+    await env.DG_CHECKOUT_DB.prepare(
+      "UPDATE checkout_attempts SET status = 'fulfilled', updated_at = CURRENT_TIMESTAMP WHERE checkout_attempt_id = ? AND payment_intent_id = ?",
+    ).bind(attemptId, paymentIntent.id).run();
+    await finishFoundingEvent(env, event.id, "completed");
+    console.log("Music support payment recorded", { paymentIntent: paymentIntent.id, amount: paymentIntent.amount });
+    return json({ received: true });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "support record failed";
+    await finishFoundingEvent(env, event.id, "failed", reason);
+    console.error("Music support record failed", { eventId: event.id, reason });
+    return json({ received: false }, 500);
+  }
+}
+
 function foundingPaymentMatches(paymentIntent, env) {
   return Boolean(paymentIntent)
     && paymentIntent.metadata?.offer === FOUNDING_OFFER
@@ -446,6 +522,30 @@ async function libraryLink(request, env) {
   return json({ ready: true, url: libraryUrl(env, row.token) }, 200, origin);
 }
 
+async function supportStatus(request, env) {
+  const origin = clientOrigin(request, env);
+  if (!origin) return json({ error: "origin_not_allowed" }, 403);
+  const params = new URL(request.url).searchParams;
+  const paymentIntentId = params.get("payment_intent") || "";
+  const clientSecret = params.get("client_secret") || "";
+  if (!/^pi_[A-Za-z0-9]{8,64}$/.test(paymentIntentId) || !clientSecret.startsWith(`${paymentIntentId}_secret_`)) {
+    return json({ error: "invalid_request" }, 400, origin);
+  }
+  let paymentIntent;
+  try {
+    paymentIntent = await stripeGet(env, `/payment_intents/${paymentIntentId}`);
+  } catch {
+    return json({ error: "lookup_failed" }, 502, origin);
+  }
+  if (paymentIntent.client_secret !== clientSecret || paymentIntent.metadata?.offer !== SUPPORT_OFFER) {
+    return json({ error: "not_found" }, 404, origin);
+  }
+  if (paymentIntent.status !== "succeeded") return json({ ready: false, status: paymentIntent.status || "processing" }, 200, origin);
+  const row = await env.DG_CHECKOUT_DB.prepare("SELECT amount FROM music_support_payments WHERE payment_intent_id = ?").bind(paymentIntentId).first();
+  if (!row) return json({ ready: false, status: "confirming" }, 200, origin);
+  return json({ ready: true, amount: row.amount, currency: CURRENCY }, 200, origin);
+}
+
 async function webhook(request, env) {
   const rawBody = await request.text();
   const signature = request.headers.get("stripe-signature");
@@ -468,6 +568,10 @@ async function webhook(request, env) {
     if (!e2e) return json({ received: false }, 400);
   }
   const paymentIntent = event.data?.object;
+  if (paymentIntent?.metadata?.offer === SUPPORT_OFFER) {
+    if (event.type === "payment_intent.succeeded") return supportSucceeded(env, event, paymentIntent);
+    return json({ received: true });
+  }
   if (paymentIntent?.metadata?.offer === FOUNDING_OFFER) {
     if (event.type === "payment_intent.succeeded") return foundingYearSucceeded(env, event, paymentIntent);
     if (event.type === "payment_intent.payment_failed") return foundingYearFailed(env, event, paymentIntent);
@@ -537,16 +641,21 @@ export default {
       const origin = clientOrigin(request, env);
       if (!origin) return json({ error: "origin_not_allowed" }, 403);
       const offer = new URL(request.url).searchParams.get("offer") || "";
-      if (offer && !isFoundingOffer(offer)) return json({ error: "unknown_offer" }, 400, origin);
+      if (offer && !isFoundingOffer(offer) && !isSupportOffer(offer)) return json({ error: "unknown_offer" }, 400, origin);
       const founding = isFoundingOffer(offer);
-      const missing = founding ? missingFoundingCheckoutConfig(env) : missingCheckoutConfig(env);
+      const support = isSupportOffer(offer);
+      const missing = founding || support ? missingFoundingCheckoutConfig(env) : missingCheckoutConfig(env);
       const ready = missing.length === 0;
       return json({
         ready,
         mode: env.CHECKOUT_MODE || "test",
-        offer: founding ? FOUNDING_OFFER : OFFERING_KEY,
-        priceLabel: founding ? "$99 USD · one time" : "$297 USD · one time",
-        amount: founding ? FOUNDING_AMOUNT_CENTS : AMOUNT_CENTS,
+        offer: support ? SUPPORT_OFFER : founding ? FOUNDING_OFFER : OFFERING_KEY,
+        priceLabel: support ? "Support the music" : founding ? "$99 USD · one time" : "$297 USD · one time",
+        amount: support ? null : founding ? FOUNDING_AMOUNT_CENTS : AMOUNT_CENTS,
+        amountMin: support ? SUPPORT_MIN_CENTS : undefined,
+        amountMax: support ? SUPPORT_MAX_CENTS : undefined,
+        suggested: support ? SUPPORT_SUGGESTED_CENTS : undefined,
+        taxDeductible: support ? false : undefined,
         currency: CURRENCY,
         publishableKey: ready ? env.STRIPE_PUBLISHABLE_KEY : null,
         windowOpen: founding ? foundingWindowOpen(env) : true,
@@ -555,6 +664,7 @@ export default {
     }
     if (request.method === "POST" && path === "/api/checkout/payment-intent") return createPaymentIntent(request, env);
     if (request.method === "GET" && path === "/api/checkout/library-link") return libraryLink(request, env);
+    if (request.method === "GET" && path === "/api/checkout/support-status") return supportStatus(request, env);
     if (request.method === "GET" && path.startsWith("/library/")) return libraryRoute(env, request, path.slice("/library/".length));
     if (request.method === "POST" && path === "/api/stripe-webhook") return webhook(request, env);
     return json({ error: "not_found" }, 404);
@@ -567,6 +677,10 @@ export const internals = {
   OFFERING_KEY,
   FOUNDING_OFFER,
   FOUNDING_AMOUNT_CENTS,
+  SUPPORT_OFFER,
+  SUPPORT_MIN_CENTS,
+  SUPPORT_MAX_CENTS,
+  SUPPORT_SUGGESTED_CENTS,
   FOUNDING_SKU,
   FOUNDING_PURCHASE_TAG,
   FOUNDING_FAILED_TAG,

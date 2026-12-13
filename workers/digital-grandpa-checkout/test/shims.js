@@ -12,6 +12,7 @@ export function makeD1(file = ":memory:") {
   const db = new DatabaseSync(file);
   db.exec(readFileSync(path.join(here, "..", "schema.sql"), "utf8"));
   db.exec(readFileSync(path.join(here, "..", "migrations", "0002_founding_year_delivery.sql"), "utf8"));
+  db.exec(readFileSync(path.join(here, "..", "migrations", "0010_music_support.sql"), "utf8"));
   const stmt = (sql, args = []) => ({
     bind: (...values) => stmt(sql, values),
     async run() { const r = db.prepare(sql).run(...args); return { success: true, meta: { changes: Number(r.changes) } }; },

@@ -28,6 +28,27 @@ function copyFoundingYearPackage() {
         path.join(dist, 'founding-year.html'),
       )
       fs.copyFileSync(
+        path.resolve(__dirname, 'the-light-kept-traveling.html'),
+        path.join(dist, 'the-light-kept-traveling.html'),
+      )
+      fs.copyFileSync(
+        path.resolve(__dirname, 'the-light-kept-traveling.js'),
+        path.join(dist, 'the-light-kept-traveling.js'),
+      )
+      fs.copyFileSync(
+        path.resolve(__dirname, 'the-light-kept-traveling-downloads.json'),
+        path.join(dist, 'the-light-kept-traveling-downloads.json'),
+      )
+      fs.copyFileSync(
+        path.resolve(__dirname, 'the-light-kept-traveling-support.js'),
+        path.join(dist, 'the-light-kept-traveling-support.js'),
+      )
+      fs.mkdirSync(path.join(dist, 'light-kept-traveling'), { recursive: true })
+      fs.copyFileSync(
+        path.resolve(__dirname, 'light-kept-traveling/index.html'),
+        path.join(dist, 'light-kept-traveling/index.html'),
+      )
+      fs.copyFileSync(
         path.resolve(__dirname, 'founding-year-thank-you.html'),
         path.join(dist, 'founding-year-thank-you.html'),
       )
