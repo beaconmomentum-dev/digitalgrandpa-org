@@ -626,8 +626,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
-    // library.digitalgrandpa.org (worker custom domain) serves only buyer library pages and file hand-offs.
-    if (env.DELIVERY_BASE_URL && url.hostname === new URL(env.DELIVERY_BASE_URL).hostname) {
+    // A dedicated library host (library.digitalgrandpa.org, path "/") serves only buyer pages.
+    // The test worker keeps the API on the same host and puts the library under /library, so a path prefix must not capture /api.
+    const deliveryBase = env.DELIVERY_BASE_URL ? new URL(env.DELIVERY_BASE_URL) : null;
+    const deliveryIsHostRoot = deliveryBase && (deliveryBase.pathname === "/" || deliveryBase.pathname === "");
+    if (deliveryBase && url.hostname === deliveryBase.hostname && deliveryIsHostRoot) {
       if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
       if (path === "/" || path === "") return Response.redirect("https://digitalgrandpa.org/founding-year", 302);
       if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n", { headers: { "content-type": "text/plain" } });
