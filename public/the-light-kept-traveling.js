@@ -3,10 +3,10 @@
   if (!form) return;
 
   var statusEl = document.querySelector("[data-ep-status]");
-  var resultEl = document.querySelector("[data-ep-downloads]");
   var submitButton = form.querySelector("[type=submit]");
   var captureUrl = form.getAttribute("data-capture-url");
-  var configUrl = form.getAttribute("data-downloads-config") || "the-light-kept-traveling-downloads.json";
+  var configUrl = form.getAttribute("data-downloads-config") || "/the-light-kept-traveling-downloads.json";
+  var loadedConfig = null;
 
   if (location.hostname === "localhost" || location.hostname === "127.0.0.1") {
     captureUrl = "/api/trpc/capture.submit?batch=1";
@@ -19,70 +19,89 @@
     else statusEl.removeAttribute("data-state");
   }
 
+  function worksFrom(config) {
+    if (Array.isArray(config.works)) return config.works;
+    return Array.isArray(config.songs) ? config.songs : [];
+  }
+
+  function isPlaceholder(config) {
+    return String(config.baseUrl || "").indexOf("PLACEHOLDER") !== -1;
+  }
+
   function fileHref(baseUrl, fileName) {
     if (/^https:\/\//i.test(fileName)) return fileName;
     return String(baseUrl || "").replace(/\/$/, "") + "/" + fileName;
   }
 
-  function addLink(parent, href, fileName, label, license) {
-    var link = document.createElement("a");
-    link.className = "button button--quiet";
-    link.href = href;
-    link.setAttribute("download", fileName.split("/").pop());
-    link.appendChild(document.createTextNode(label + " "));
-    var note = document.createElement("span");
-    note.textContent = license;
-    link.appendChild(note);
-    parent.appendChild(link);
-  }
-
-  function renderDownloads(config) {
-    var songs = Array.isArray(config.songs) ? config.songs : [];
-    var placeholder = String(config.baseUrl || "").indexOf("PLACEHOLDER") !== -1;
-    var license = config.license || "free for personal use";
-
-    resultEl.replaceChildren();
-
-    var heading = document.createElement("h2");
-    heading.textContent = "Your files";
-    resultEl.appendChild(heading);
-
-    var thanks = document.createElement("p");
-    thanks.textContent = "Thank you. These files are " + license + ". Save a copy on your device.";
-    resultEl.appendChild(thanks);
+  function paintSlot(slot, work, config, unlocked) {
+    slot.replaceChildren();
+    var placeholder = isPlaceholder(config);
+    var files = [
+      ["mp3", "MP3"],
+      ["mp4", "MP4"],
+    ].filter(function (format) { return work[format[0]]; });
 
     if (placeholder) {
-      var notice = document.createElement("p");
-      notice.className = "notice";
-      notice.textContent = "These addresses are placeholders. The audio and video files are not on the server yet. After they are uploaded, the same links are the ones to use.";
-      resultEl.appendChild(notice);
+      var waiting = document.createElement("p");
+      waiting.className = "download-note";
+      waiting.textContent = "The MP3 and MP4 are not on the server yet, so there is no download.";
+      slot.appendChild(waiting);
+      if (files.length) {
+        var names = document.createElement("p");
+        names.className = "download-note";
+        names.textContent = "File names ready for upload: " + files.map(function (format) { return work[format[0]]; }).join(", ") + ".";
+        slot.appendChild(names);
+      }
+      return;
     }
 
-    songs.forEach(function (song) {
-      var article = document.createElement("article");
-      article.className = "download-song";
-      var title = document.createElement("h3");
-      title.textContent = song.number + ". " + song.title;
-      article.appendChild(title);
-      var list = document.createElement("div");
-      list.className = "download-list";
-      [
-        ["mp3", "MP3"],
-        ["wav", "WAV"],
-        ["mp4", "MP4 video"],
-      ].forEach(function (format) {
-        var name = song[format[0]];
-        if (!name) return;
-        addLink(list, fileHref(config.baseUrl, name), name, format[1], license);
-      });
-      article.appendChild(list);
-      resultEl.appendChild(article);
-    });
+    if (!unlocked) {
+      var locked = document.createElement("p");
+      locked.className = "download-note";
+      locked.textContent = "Leave your email on this page to download the MP3 and the MP4. Hearing the video does not require it.";
+      slot.appendChild(locked);
+      return;
+    }
 
-    resultEl.hidden = false;
-    form.hidden = true;
-    resultEl.focus();
+    var list = document.createElement("div");
+    list.className = "download-list";
+    files.forEach(function (format) {
+      var name = work[format[0]];
+      var link = document.createElement("a");
+      link.className = "button button--quiet";
+      link.href = fileHref(config.baseUrl, name);
+      link.setAttribute("download", name.split("/").pop());
+      link.appendChild(document.createTextNode(format[1] + " "));
+      var note = document.createElement("span");
+      note.textContent = config.license || "free for personal use";
+      link.appendChild(note);
+      list.appendChild(link);
+    });
+    slot.appendChild(list);
   }
+
+  function paint(config, unlocked) {
+    worksFrom(config).forEach(function (work) {
+      var slot = document.querySelector('[data-download-slot="' + work.slug + '"]');
+      if (slot) paintSlot(slot, work, config, unlocked);
+    });
+  }
+
+  fetch(configUrl, { cache: "no-store" })
+    .then(function (response) {
+      if (!response.ok) throw new Error("config failed");
+      return response.json();
+    })
+    .then(function (config) {
+      loadedConfig = config;
+      paint(config, false);
+      if (isPlaceholder(config)) {
+        setStatus("You can hear every video on this page. The MP3 and MP4 files are not on the server yet.", "info");
+      }
+    })
+    .catch(function () {
+      setStatus("The download list could not be loaded. The videos on this page still play.", "error");
+    });
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -114,20 +133,24 @@
       body: JSON.stringify({ "0": { json: payload } }),
     })
       .then(function (response) {
-        return response.json().catch(function () {
-          return null;
-        }).then(function (body) {
+        return response.json().catch(function () { return null; }).then(function (body) {
           var row = Array.isArray(body) ? body[0] : body;
-          if (!response.ok || (row && row.error)) {
-            throw new Error("capture failed");
-          }
-          return fetch(configUrl, { cache: "no-store" }).then(function (configResponse) {
-            if (!configResponse.ok) throw new Error("config failed");
-            return configResponse.json();
-          });
+          if (!response.ok || (row && row.error)) throw new Error("capture failed");
+          if (!loadedConfig) throw new Error("config failed");
+          return loadedConfig;
         });
       })
-      .then(renderDownloads)
+      .then(function (config) {
+        paint(config, true);
+        form.hidden = true;
+        if (isPlaceholder(config)) {
+          setStatus("Thank you. I have your email. The MP3 and MP4 files are not on the server yet, so there is nothing to download.", "info");
+        } else {
+          setStatus("Thank you. The MP3 and MP4 links are with each piece. They are free for personal use.", "success");
+        }
+        var firstSlot = document.querySelector("[data-download-slot]");
+        if (firstSlot) firstSlot.focus();
+      })
       .catch(function () {
         submitButton.disabled = false;
         setStatus("We could not record that request. Please try again in a few minutes, or write to support@beaconmomentum.com.", "error");

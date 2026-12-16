@@ -1,30 +1,30 @@
 {
-  "_readme": "Download URLs for the free personal-use EP page. Do not commit the audio or video files. They are too large for git and for GitHub Pages. Upload them to DigitalOcean, then set baseUrl to the public directory (no trailing slash) and remove the word PLACEHOLDER. A filename that already starts with https:// is used as-is, so one file can point somewhere else. Expected droplet directory (not the buyer secure-link tree at /srv/porch-light-files/): /srv/digitalgrandpa-free/the-light-kept-traveling/ served as https://files.digitalgrandpa.org/free/the-light-kept-traveling/ — the current files.digitalgrandpa.org nginx config only serves signed buyer links, so /free/ needs its own location before these URLs work. Spaces alternative: set baseUrl to https://<bucket>.<region>.cdn.digitaloceanspaces.com/the-light-kept-traveling. Filenames: 01-where-the-light-finds-you.mp3 .wav .mp4, 02-the-light-kept-traveling.mp3 .wav .mp4, 03-porch-light.mp3 .wav .mp4.",
+  "_readme": "MP3 and MP4 download URLs for The Light Kept Traveling. Do not commit the audio or video files. Upload them to DigitalOcean, then set baseUrl to the public directory with no trailing slash and remove the word PLACEHOLDER. A filename that already starts with https:// is used as-is. The page does not offer a download link while baseUrl contains PLACEHOLDER. Expected droplet directory, outside the buyer secure-link tree at /srv/porch-light-files/: /srv/digitalgrandpa-free/the-light-kept-traveling/ served as https://files.digitalgrandpa.org/free/the-light-kept-traveling/ . The current files.digitalgrandpa.org nginx config only serves signed buyer links, so /free/ needs its own public location before these URLs work. Spaces alternative: set baseUrl to https://<bucket>.<region>.cdn.digitaloceanspaces.com/the-light-kept-traveling . Filenames: 00-the-light-kept-traveling-ep.mp3, 00-the-light-kept-traveling-trilogy.mp4, 01-where-the-light-finds-you.mp3 and .mp4, 02-the-light-kept-traveling.mp3 and .mp4, 03-porch-light.mp3 and .mp4. Optional WAV files may be added later; the page offers MP3 and MP4.",
   "baseUrl": "https://files.digitalgrandpa.org/free/the-light-kept-traveling/PLACEHOLDER",
   "license": "free for personal use",
-  "songs": [
+  "works": [
     {
-      "number": 1,
+      "slug": "album-film",
+      "title": "The Light Kept Traveling: A Trilogy of Shared Light",
+      "mp3": "00-the-light-kept-traveling-ep.mp3",
+      "mp4": "00-the-light-kept-traveling-trilogy.mp4"
+    },
+    {
       "slug": "where-the-light-finds-you",
       "title": "Where the Light Finds You",
       "mp3": "01-where-the-light-finds-you.mp3",
-      "wav": "01-where-the-light-finds-you.wav",
       "mp4": "01-where-the-light-finds-you.mp4"
     },
     {
-      "number": 2,
       "slug": "the-light-kept-traveling",
       "title": "The Light Kept Traveling",
       "mp3": "02-the-light-kept-traveling.mp3",
-      "wav": "02-the-light-kept-traveling.wav",
       "mp4": "02-the-light-kept-traveling.mp4"
     },
     {
-      "number": 3,
       "slug": "porch-light",
       "title": "Porch Light",
       "mp3": "03-porch-light.mp3",
-      "wav": "03-porch-light.wav",
       "mp4": "03-porch-light.mp4"
     }
   ]
