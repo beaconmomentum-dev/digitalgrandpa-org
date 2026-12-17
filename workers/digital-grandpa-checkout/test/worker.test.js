@@ -485,6 +485,120 @@ test("music support webhook records the payment once and does not enroll a libra
   }
 });
 
+test("support thank-you names the amount, the date, and the free download page", () => {
+  const whenLabel = internals.supportWhenLabel(1_797_461_410);
+  assert.match(whenLabel, /December 16, 2026/);
+  assert.match(whenLabel, /5:50/);
+  const thankYou = internals.supportThankYouText({ name: "Bob Burr", amountCents: 2500, whenLabel });
+  assert.match(thankYou, /^Bob Burr,/);
+  assert.match(thankYou, /\$25\.00/);
+  assert.match(thankYou, new RegExp(whenLabel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.match(thankYou, new RegExp(internals.SUPPORT_DOWNLOADS_URL));
+  assert.match(thankYou, /not a donation/);
+  assert.match(thankYou, /not tax-deductible/);
+  assert.match(internals.supportThankYouText({ name: "Supporter", amountCents: 500, whenLabel }), /^Hello,/);
+  const owner = internals.supportOwnerText({
+    email: "listener@example.com",
+    amountCents: 2500,
+    whenLabel,
+    paymentIntentId: "pi_3UnR1SE69P40ey9p0UMa6kOw",
+  });
+  assert.match(owner, /listener@example.com/);
+  assert.match(owner, /pi_3UnR1SE69P40ey9p0UMa6kOw/);
+  assert.match(owner, /\$25\.00/);
+  assert.equal(internals.SUPPORT_OWNER_EMAIL, "admin@beaconmomentum.com");
+});
+
+test("music support webhook sends one thank-you and one owner notice, then does not send them again", async () => {
+  const { makeD1 } = await import("./shims.js");
+  const db = makeD1();
+  const env = {
+    CHECKOUT_MODE: "test",
+    STRIPE_SECRET_KEY: "sk_test",
+    STRIPE_PUBLISHABLE_KEY: "pk_test_example",
+    STRIPE_WEBHOOK_SECRET: "whsec_test_only",
+    SENDGRID_API_KEY: "SG.fixture",
+    SENDGRID_FROM: "hello@digitalgrandpa.org",
+    DG_CHECKOUT_DB: db,
+  };
+  const original = globalThis.fetch;
+  const sent = [];
+  let failNext = true;
+  globalThis.fetch = async (url) => new Response(JSON.stringify({ id: "pi_supportmail", client_secret: "pi_supportmail_secret_fixture" }), { status: 200 });
+  await worker.fetch(new Request("https://digitalgrandpa.org/api/checkout/payment-intent", {
+    method: "POST",
+    headers: { origin: "https://digitalgrandpa.org", "content-type": "application/json" },
+    body: JSON.stringify({
+      offer: "light-kept-traveling-support",
+      email: "listener@example.com",
+      name: "Pat Listener",
+      amountCents: 2500,
+      checkoutAttemptId: "6a89a42a-c445-4e84-8175-240fdbca5a3b",
+    }),
+  }), env);
+  globalThis.fetch = async (url, init) => {
+    assert.match(String(url), /api\.sendgrid\.com\/v3\/mail\/send$/);
+    const body = JSON.parse(init.body);
+    if (failNext) {
+      failNext = false;
+      return new Response("no", { status: 500 });
+    }
+    sent.push(body);
+    return new Response("", { status: 202 });
+  };
+  const intent = {
+    id: "pi_supportmail",
+    amount: 2500,
+    currency: "usd",
+    status: "succeeded",
+    created: 1_797_461_410,
+    client_secret: "pi_supportmail_secret_fixture",
+    metadata: {
+      offer: "light-kept-traveling-support",
+      offering: "light-kept-traveling-support",
+      amount: "2500",
+      checkout_mode: "test",
+      checkout_attempt_id: "6a89a42a-c445-4e84-8175-240fdbca5a3b",
+      email: "listener@example.com",
+      name: "Pat Listener",
+    },
+  };
+  try {
+    const failed = await signedEvent(env, { id: "evt_support_mail", type: "payment_intent.succeeded", data: { object: intent } });
+    assert.equal(failed.status, 500);
+    assert.equal(sent.length, 0);
+    assert.equal((await db.prepare("SELECT supporter_notice, owner_notice FROM music_support_payments WHERE payment_intent_id = ?").bind("pi_supportmail").first()).supporter_notice, null);
+
+    const ok = await signedEvent(env, { id: "evt_support_mail", type: "payment_intent.succeeded", data: { object: intent } });
+    assert.equal(ok.status, 200);
+    assert.equal(sent.length, 2);
+    assert.equal(sent[0].personalizations[0].to[0].email, "listener@example.com");
+    assert.equal(sent[0].subject, "Thank you for supporting the music");
+    assert.match(sent[0].content[0].value, /Pat Listener,/);
+    assert.match(sent[0].content[0].value, /https:\/\/digitalgrandpa\.org\/the-light-kept-traveling\.html/);
+    assert.equal(sent[1].personalizations[0].to[0].email, "admin@beaconmomentum.com");
+    assert.match(sent[1].content[0].value, /pi_supportmail/);
+    assert.match(sent[1].content[0].value, /listener@example.com/);
+    assert.equal(sent[0].from.email, "hello@digitalgrandpa.org");
+    assert.equal((await db.prepare("SELECT supporter_notice, owner_notice FROM music_support_payments WHERE payment_intent_id = ?").bind("pi_supportmail").first()).supporter_notice, "sent");
+
+    const duplicate = await signedEvent(env, { id: "evt_support_mail", type: "payment_intent.succeeded", data: { object: intent } });
+    assert.equal(duplicate.status, 200);
+    assert.equal((await duplicate.json()).duplicate, true);
+    assert.equal(sent.length, 2);
+
+    await db.prepare("UPDATE music_support_payments SET supporter_notice = NULL, owner_notice = NULL WHERE payment_intent_id = ?").bind("pi_supportmail").run();
+    const retro = await signedEvent(env, { id: "evt_support_mail", type: "payment_intent.succeeded", data: { object: intent } });
+    assert.equal(retro.status, 200);
+    assert.equal(sent.length, 4);
+    const again = await signedEvent(env, { id: "evt_support_mail", type: "payment_intent.succeeded", data: { object: intent } });
+    assert.equal(again.status, 200);
+    assert.equal(sent.length, 4);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
 test("founding-year receipt names Stripe as the payment processor and the Sheridan publisher", () => {
   const text = internals.foundingReceiptText("Ada Reader");
   assert.match(text, /Thank you\. Your six EPUBs and protected reader PDFs will be emailed to you within 24 hours; MP3 narrations follow as each is recorded; the music arrives December 23 on Spotify and Apple Music\./);

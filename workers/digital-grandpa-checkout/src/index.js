@@ -5,6 +5,8 @@ const AMOUNT_CENTS = 29_700;
 const FOUNDING_OFFER = "porch-light-founding-year-digital";
 const FOUNDING_AMOUNT_CENTS = 9_900;
 const SUPPORT_OFFER = "light-kept-traveling-support";
+const SUPPORT_DOWNLOADS_URL = "https://digitalgrandpa.org/the-light-kept-traveling.html";
+const SUPPORT_OWNER_EMAIL = "admin@beaconmomentum.com";
 const SUPPORT_MIN_CENTS = 100;
 const SUPPORT_MAX_CENTS = 50_000;
 const SUPPORT_SUGGESTED_CENTS = [500, 1_000, 2_500];
@@ -375,6 +377,129 @@ async function sendFoundingReceipt(env, email, name) {
   return "sent";
 }
 
+function supportDollars(cents) {
+  return `$${(Number(cents) / 100).toFixed(2)}`;
+}
+
+function supportWhenLabel(unixSeconds) {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  }).format(new Date(Number(unixSeconds) * 1000));
+}
+
+function supportGreeting(name) {
+  const trimmed = String(name || "").trim();
+  if (!trimmed || trimmed.toLowerCase() === "supporter") return "Hello,";
+  return `${trimmed},`;
+}
+
+function supportThankYouText({ name, amountCents, whenLabel }) {
+  return [
+    supportGreeting(name),
+    "",
+    `Thank you. I received your ${supportDollars(amountCents)} for The Light Kept Traveling on ${whenLabel}.`,
+    "",
+    "The songs stay free either way. You can listen and download them here:",
+    SUPPORT_DOWNLOADS_URL,
+    "",
+    "This is support for the music, not a donation, and it is not tax-deductible.",
+    "",
+    "— Bob Burr, Digital Grandpa",
+  ].join("\n");
+}
+
+function supportOwnerText({ email, amountCents, whenLabel, paymentIntentId }) {
+  return [
+    "A support payment came in for The Light Kept Traveling.",
+    "",
+    `Amount: ${supportDollars(amountCents)}`,
+    `From: ${email}`,
+    `When: ${whenLabel}`,
+    `Stripe payment: ${paymentIntentId}`,
+    "",
+    "No library access was granted. This is not tax-deductible.",
+  ].join("\n");
+}
+
+function supportOwnerEmail(env) {
+  const configured = String(env.SUPPORT_OWNER_EMAIL || SUPPORT_OWNER_EMAIL).trim().toLowerCase();
+  return isEmail(configured) ? configured : SUPPORT_OWNER_EMAIL;
+}
+
+async function claimSupportNotice(env, paymentIntentId, column) {
+  const sql = column === "owner_notice"
+    ? "UPDATE music_support_payments SET owner_notice = 'pending' WHERE payment_intent_id = ? AND owner_notice IS NULL"
+    : "UPDATE music_support_payments SET supporter_notice = 'pending' WHERE payment_intent_id = ? AND supporter_notice IS NULL";
+  const result = await env.DG_CHECKOUT_DB.prepare(sql).bind(paymentIntentId).run();
+  return (result.meta?.changes || 0) === 1;
+}
+
+async function setSupportNotice(env, paymentIntentId, column, value) {
+  const sql = column === "owner_notice"
+    ? "UPDATE music_support_payments SET owner_notice = ? WHERE payment_intent_id = ?"
+    : "UPDATE music_support_payments SET supporter_notice = ? WHERE payment_intent_id = ?";
+  await env.DG_CHECKOUT_DB.prepare(sql).bind(value, paymentIntentId).run();
+}
+
+async function sendSupportMail(env, { to, subject, text }) {
+  if (!env.SENDGRID_API_KEY || !env.SENDGRID_FROM) return "skipped";
+  const body = {
+    personalizations: [{ to: [{ email: to }] }],
+    from: { email: env.SENDGRID_FROM, name: "Digital Grandpa" },
+    reply_to: { email: "support@beaconmomentum.com" },
+    subject,
+    content: [{ type: "text/plain", value: text }],
+    tracking_settings: { click_tracking: { enable: false, enable_text: false }, open_tracking: { enable: false } },
+  };
+  if (String(env.SENDGRID_SANDBOX || "") === "1") body.mail_settings = { sandbox_mode: { enable: true } };
+  const response = await fetch("https://api.sendgrid.com/v3/mail/send", {
+    method: "POST",
+    headers: { authorization: `Bearer ${env.SENDGRID_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw new Error(`SendGrid request failed with ${response.status}`);
+  return String(env.SENDGRID_SANDBOX || "") === "1" ? "sandbox" : "sent";
+}
+
+async function sendOneSupportNotice(env, paymentIntentId, column, message) {
+  if (!(await claimSupportNotice(env, paymentIntentId, column))) return "already";
+  try {
+    const status = await sendSupportMail(env, message);
+    if (status === "skipped") {
+      await setSupportNotice(env, paymentIntentId, column, null);
+      return status;
+    }
+    await setSupportNotice(env, paymentIntentId, column, "sent");
+    return status;
+  } catch (error) {
+    await setSupportNotice(env, paymentIntentId, column, null);
+    throw error;
+  }
+}
+
+async function sendSupportNotices(env, paymentIntent) {
+  const email = String(paymentIntent.metadata?.email || "").trim().toLowerCase();
+  const whenLabel = supportWhenLabel(paymentIntent.created || Math.floor(Date.now() / 1000));
+  const amountCents = paymentIntent.amount;
+  const supporter = await sendOneSupportNotice(env, paymentIntent.id, "supporter_notice", {
+    to: email,
+    subject: "Thank you for supporting the music",
+    text: supportThankYouText({ name: paymentIntent.metadata?.name, amountCents, whenLabel }),
+  });
+  const owner = await sendOneSupportNotice(env, paymentIntent.id, "owner_notice", {
+    to: supportOwnerEmail(env),
+    subject: `Support payment received: ${supportDollars(amountCents)}`,
+    text: supportOwnerText({ email, amountCents, whenLabel, paymentIntentId: paymentIntent.id }),
+  });
+  return { supporter, owner };
+}
+
 function supportPaymentMatches(paymentIntent, env) {
   const amount = Number(paymentIntent?.amount);
   const recorded = Number(paymentIntent?.metadata?.amount);
@@ -391,7 +516,16 @@ function supportPaymentMatches(paymentIntent, env) {
 async function supportSucceeded(env, event, paymentIntent) {
   if (!supportPaymentMatches(paymentIntent, env) || paymentIntent.status !== "succeeded") return json({ received: true });
   const eventClaim = await claimEvent(env, event.id);
-  if (eventClaim === "completed") return json({ received: true, duplicate: true });
+  if (eventClaim === "completed") {
+    try {
+      await sendSupportNotices(env, paymentIntent);
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : "support notice failed";
+      console.error("Music support notice failed", { eventId: event.id, reason });
+      return json({ received: false }, 500);
+    }
+    return json({ received: true, duplicate: true });
+  }
   if (eventClaim === "processing") return json({ received: false }, 409);
 
   const email = String(paymentIntent.metadata?.email || "").trim().toLowerCase();
@@ -408,8 +542,9 @@ async function supportSucceeded(env, event, paymentIntent) {
     await env.DG_CHECKOUT_DB.prepare(
       "UPDATE checkout_attempts SET status = 'fulfilled', updated_at = CURRENT_TIMESTAMP WHERE checkout_attempt_id = ? AND payment_intent_id = ?",
     ).bind(attemptId, paymentIntent.id).run();
+    const notices = await sendSupportNotices(env, paymentIntent);
     await finishFoundingEvent(env, event.id, "completed");
-    console.log("Music support payment recorded", { paymentIntent: paymentIntent.id, amount: paymentIntent.amount });
+    console.log("Music support payment recorded", { paymentIntent: paymentIntent.id, amount: paymentIntent.amount, notices });
     return json({ received: true });
   } catch (error) {
     const reason = error instanceof Error ? error.message : "support record failed";
@@ -696,4 +831,9 @@ export const internals = {
   newYorkStamp,
   foundingReceiptText,
   upsertFoundingContact,
+  supportThankYouText,
+  supportOwnerText,
+  supportWhenLabel,
+  SUPPORT_DOWNLOADS_URL,
+  SUPPORT_OWNER_EMAIL,
 };
