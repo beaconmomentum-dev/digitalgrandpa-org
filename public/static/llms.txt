@@ -1,0 +1,36 @@
+# Digital Grandpa
+
+> Digital Grandpa is the pen name of Bob Burr, and a public legacy-and-wisdom desk in the Beacon Momentum, LLC family for field notes, consented stories, and practical human orientation. Bob runs a home lab with a single human and lots of automation, to teach people that this is the future of liberating, not oppressing or depriving humans. Wisdom is offered with care: compassion before conclusions, and the choice stays with the reader.
+
+Digital Grandpa does not provide emergency, clinical, legal, or financial services. Beacon Momentum LLC is not a charity.
+
+## Books and offers
+
+- [Founding-year package](https://digitalgrandpa.org/founding-year.html): $99 USD, one time, digital only. Offered November 30 through December 31, 2026 (11:59 PM Eastern). Includes all seven Porch Light Library books as EPUBs, a 6x9 protected reader PDF for each book, the Volume 7 companions (large-print PDF, fillable reflections workbook, printable Dignity and Choice cards), the MP3 narrations for Volumes 1 through 6 in Bob's own voice as he records them, and The Light Kept Traveling EP as a free extra. Hard copies are not included. Paid on the page through Stripe; a link to a private library page is emailed after payment.
+- [The seven Porch Light books](https://digitalgrandpa.org/books.html): Each volume is available now as a digital-only purchase, paid on its own page through Stripe.
+- [Volume 1, Storm Navigator's Guide](https://digitalgrandpa.org/volume-1.html): Digital only, $29.95.
+- [Volume 2, Turn the Page](https://digitalgrandpa.org/volume-2.html): Digital only, $24.95.
+- [Volume 3, It’s the Little Things](https://digitalgrandpa.org/volume-3.html): Digital only, $24.95.
+- [Volume 4, Decisive Action](https://digitalgrandpa.org/volume-4.html): Digital only, $24.95.
+- [Volume 5, Digital Focus](https://digitalgrandpa.org/volume-5.html): Digital only, $24.95.
+- [Volume 6, Circle of Influence](https://digitalgrandpa.org/volume-6.html): Digital only, $24.95.
+- [Volume 7, The Work You Still Carry](https://digitalgrandpa.org/volume-7.html): Digital only, $29.95. Includes the EPUB, reader PDF, large-print PDF, reflections workbook, and Dignity and Choice cards. No narration has been recorded for Volume 7.
+
+Print is not for sale yet. Standing print prices, for when print is offered: paperback $33.95 for Volume 1, $27.95 each for Volumes 2 through 6; Volumes 1-6 print set $165; seven-book print set $189. "Everything together" (paperback plus digital) is coming soon: $55.95 for Volume 1, $45.95 each for Volumes 2 through 6, $49 for Volume 7.
+
+## Music
+
+- [The Light Kept Traveling](https://digitalgrandpa.org/the-light-kept-traveling.html): An EP by Digital Grandpa, with lyrics by Bob Burr. Free to hear and free to download for personal use (MP3 and MP4, email requested for the download). Releases December 23, 2026 on Spotify and Apple Music. Optional pay-what-you-want support ($1 to $500) is support, not a purchase, and is not tax-deductible.
+
+## Reading and about
+
+- [Field Notes](https://digitalgrandpa.org/field-notes.html): Short reflections for rebuilding seasons.
+- [Stories](https://digitalgrandpa.org/stories.html): The consented story archive approach.
+- [Resources](https://digitalgrandpa.org/resources.html): Public starting points.
+- [About Digital Grandpa](https://digitalgrandpa.org/about.html): Bob's story and the purpose of this work.
+- [Support and policies](https://digitalgrandpa.org/support.html): Reader support.
+- [Reader policies](https://digitalgrandpa.org/porch-light-policies.html): Reader terms, refund review, and privacy.
+
+## Optional
+
+- [Beacon Momentum](https://beaconmomentum.com): Bob's separate education practice and The Watch membership.
