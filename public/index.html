@@ -277,7 +277,8 @@
       "url": "https://digitalgrandpa.org/founding-year.html",
       "description": "Digital only, one time: all seven Porch Light Library books as EPUBs and protected reader PDFs, the Volume 7 companions, the MP3 narrations for Volumes 1 through 6 in Bob's own voice as he records them, and The Light Kept Traveling EP as a free extra. Hard copies not included. Offered November 30 through December 31, 2026, 11:59 PM Eastern.",
       "brand": {
-        "@id": "https://digitalgrandpa.org/#digital-grandpa"
+        "@type": "Brand",
+        "name": "Digital Grandpa"
       },
       "offers": {
         "@type": "Offer",
@@ -291,8 +292,51 @@
           "@type": "Organization",
           "name": "Beacon Momentum LLC",
           "url": "https://beaconmomentum.com/"
+        },
+        "shippingDetails": {
+          "@type": "OfferShippingDetails",
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "0.00",
+            "currency": "USD"
+          },
+          "shippingDestination": {
+            "@type": "DefinedRegion",
+            "addressCountry": "US"
+          },
+          "deliveryTime": {
+            "@type": "ShippingDeliveryTime",
+            "handlingTime": {
+              "@type": "QuantitativeValue",
+              "minValue": 0,
+              "maxValue": 0,
+              "unitCode": "DAY"
+            },
+            "transitTime": {
+              "@type": "QuantitativeValue",
+              "minValue": 0,
+              "maxValue": 0,
+              "unitCode": "DAY"
+            }
+          }
+        },
+        "hasMerchantReturnPolicy": {
+          "@type": "MerchantReturnPolicy",
+          "applicableCountry": "US",
+          "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+          "merchantReturnDays": 14
         }
-      }
+      },
+      "image": [
+        "https://digitalgrandpa.org/founding-year-assets/covers/01-storm.jpg",
+        "https://digitalgrandpa.org/founding-year-assets/covers/02-turn-the-page.jpg",
+        "https://digitalgrandpa.org/founding-year-assets/covers/03-little-things.jpg",
+        "https://digitalgrandpa.org/founding-year-assets/covers/04-decisive-action.jpg",
+        "https://digitalgrandpa.org/founding-year-assets/covers/05-digital-focus.jpg",
+        "https://digitalgrandpa.org/founding-year-assets/covers/06-circle-of-influence.jpg",
+        "https://digitalgrandpa.org/founding-year-assets/covers/07-work-you-still-carry.jpg",
+        "https://digitalgrandpa.org/founding-year-assets/covers/ep-the-light-kept-traveling.jpg"
+      ]
     },
     {
       "@type": "MusicAlbum",
