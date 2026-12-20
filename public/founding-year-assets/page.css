@@ -147,3 +147,4 @@ a.book-card{color:inherit;text-decoration:none}
   .song-block{grid-template-columns:1fr}
   .song-cover{max-width:220px}
 }
+picture{display:block}
