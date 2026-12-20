@@ -1,4 +1,4 @@
-import { fulfillFoundingPurchase, missingDeliveryConfig, renderLibraryPage, serveDownload, libraryUrl } from "./delivery.js";
+import { fulfillFoundingPurchase, fulfillWorkYouStillCarryPurchase, fulfillSingleVolumePurchase, singleVolumeProduct, missingDeliveryConfig, renderLibraryPage, serveDownload, libraryUrl } from "./delivery.js";
 
 const OFFERING_KEY = "digital_grandpa_the_work_you_still_carry_2026";
 const AMOUNT_CENTS = 29_700;
@@ -13,12 +13,41 @@ const SUPPORT_SUGGESTED_CENTS = [500, 1_000, 2_500];
 const FOUNDING_SKU = "PL-ALL6-DIGITAL-FY2026";
 const FOUNDING_PURCHASE_TAG = "porch-light-founding-year-purchase";
 const FOUNDING_FAILED_TAG = "failed-authorization";
+const LIBRARY_PURCHASE_TAG = "work-you-still-carry-purchase";
+const LIBRARY_FAILED_TAG = "failed-authorization";
 const FOUNDING_WINDOW_START = "2026-11-30T00:00:00";
 const FOUNDING_WINDOW_END = "2026-12-31T23:59:59";
 const FOUNDING_TIME_ZONE = "America/New_York";
 const CURRENCY = "usd";
 const MAX_CLOCK_SKEW_SECONDS = 300;
-const FOUNDING_RECEIPT_LINE = "Thank you. Your six EPUBs and protected reader PDFs will be emailed to you within 24 hours; MP3 narrations follow as each is recorded; the music arrives December 23 on Spotify and Apple Music.";
+const VOL7_OFFER = "wysc-vol7-digital";
+const VOL7_AMOUNT_CENTS = 2_995; // $29.95, Bob approved Dec 7 2026 9:21 PM ET (was 4_900)
+const VOL7_SKU = "PL7-WYSC-DIGITAL";
+const VOL7_OFFERING_KEY = "digital_grandpa_vol7_digital_2026";
+const VOL7_STRIPE_PRODUCT = "prod_Vldg6QI3TGsHvC";
+const VOL7_STRIPE_PRICE = "price_1UkE4VE69P40ey9pVxQDlu7c"; // $29.95 (the $49 price was price_1Uk6OwE69P40ey9petA2T1jI)
+const VOL7_PURCHASE_TAG = "porch-light-vol7-purchase";
+const VOL7_FAILED_TAG = "failed-authorization";
+// Volumes 1-6 sold one at a time, digital only (EPUB, reader PDF, narration MP3 zip). Bob approved Dec 7 2026 10:02 PM ET.
+const SINGLE_FAILED_TAG = "failed-authorization";
+const SINGLE_VOLUMES = Object.freeze([
+  { volume: 1, title: "The Storm Navigator’s Guide", amount: 2_995, product: "prod_VlmIAVIT39eCRr", price: "price_1UkEjlE69P40ey9ppIgj7VaH" },
+  { volume: 2, title: "Turn the Page", amount: 2_495, product: "prod_VlmI1so7QVPWXD", price: "price_1UkEjrE69P40ey9pM4nooXf4" },
+  { volume: 3, title: "It’s the Little Things", amount: 2_495, product: "prod_VlmI6ATSqP8a3S", price: "price_1UkEjuE69P40ey9p6jJfIHrv" },
+  { volume: 4, title: "Decisive Action", amount: 2_495, product: "prod_VlmI4IokqzZC3e", price: "price_1UkEjyE69P40ey9pDNgLWRWa" },
+  { volume: 5, title: "Digital Focus", amount: 2_495, product: "prod_VlmIMwAYWUrepH", price: "price_1UkEk1E69P40ey9pDM7FYP1j" },
+  { volume: 6, title: "Circle of Influence", amount: 2_495, product: "prod_VlmIu4xlaENTDG", price: "price_1UkEk4E69P40ey9pWaHAvZIx" },
+].map((v) => Object.freeze({
+  ...v,
+  offer: `pl${v.volume}-digital`,
+  sku: `PL${v.volume}-DIGITAL`,
+  offeringKey: `digital_grandpa_vol${v.volume}_digital_2026`,
+  entitlement: singleVolumeProduct(v.volume),
+  purchaseTag: `porch-light-vol${v.volume}-purchase`,
+  priceLabel: `$${(v.amount / 100).toFixed(2)} USD · one time`,
+})));
+const SINGLE_BY_OFFER = new Map(SINGLE_VOLUMES.map((v) => [v.offer, v]));
+const FOUNDING_RECEIPT_LINE = "Thank you. A link to your private library page is on its way to your email now. All seven books, each as an EPUB and a protected reader PDF, are there right away, along with the large-print edition, reflections workbook and choice cards for The Work You Still Carry; the MP3 narrations, in my own voice, are added to your library as I record them; and the music links arrive December 23.";
 
 function json(body, status = 200, origin = null) {
   const headers = new Headers({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
@@ -55,8 +84,7 @@ function isUUID(value) {
 }
 
 function missingCheckoutConfig(env) {
-  return ["STRIPE_SECRET_KEY", "STRIPE_PUBLISHABLE_KEY", "STRIPE_WEBHOOK_SECRET", "HIGHLEVEL_LOCATION_ID", "HIGHLEVEL_PRIVATE_TOKEN", "HIGHLEVEL_OFFER_ID", "DG_CHECKOUT_DB"]
-    .filter((name) => !env[name]);
+  return ["STRIPE_SECRET_KEY", "STRIPE_PUBLISHABLE_KEY", "STRIPE_WEBHOOK_SECRET", "DG_CHECKOUT_DB"].filter((name) => !env[name]);
 }
 
 function missingFoundingCheckoutConfig(env) {
@@ -75,6 +103,25 @@ function supportAmountCents(value) {
   if (typeof value !== "number" || !Number.isInteger(value)) return null;
   if (value < SUPPORT_MIN_CENTS || value > SUPPORT_MAX_CENTS) return null;
   return value;
+}
+
+
+function isVol7Offer(offer) {
+  return offer === VOL7_OFFER;
+}
+
+function singleOffer(offer) {
+  return SINGLE_BY_OFFER.get(offer) || null;
+}
+
+// Kill switch only: Volumes 1-6 are open unless SINGLE_VOLUMES_CHECKOUT is off/false/0/closed.
+function singlesCheckoutOpen(env) {
+  return !["off", "false", "0", "closed"].includes(String(env.SINGLE_VOLUMES_CHECKOUT || "").trim().toLowerCase());
+}
+
+// Kill switch only: the Volume 7 offer is open unless the VOL7_CHECKOUT worker var is set to off/false/0.
+function vol7CheckoutOpen(env) {
+  return !["off", "false", "0", "closed"].includes(String(env.VOL7_CHECKOUT || "").trim().toLowerCase());
 }
 
 function newYorkStamp(date) {
@@ -108,6 +155,11 @@ function formatTags(tags) {
 
 function checkoutReady(env) {
   return missingCheckoutConfig(env).length === 0;
+}
+
+function workYouStillCarryCheckoutOpen(env) {
+  const value = String(env.WORK_YOU_STILL_CARRY_CHECKOUT || "").trim().toLowerCase();
+  return value === "on" || value === "allow" || value === "true";
 }
 
 function stripeHeaders(env, idempotencyKey = null) {
@@ -200,10 +252,20 @@ async function createPaymentIntent(request, env) {
 
   const input = await parseJson(request);
   const founding = isFoundingOffer(input?.offer);
+  const vol7 = isVol7Offer(input?.offer);
+  const single = singleOffer(input?.offer);
   const support = isSupportOffer(input?.offer);
-  if (input?.offer && !founding && !support) return json({ error: "unknown_offer" }, 400, origin);
-  if (founding || support) {
+  if (input?.offer && !founding && !support && !vol7 && !single) return json({ error: "unknown_offer" }, 400, origin);
+  if (single) {
+    if (!singlesCheckoutOpen(env)) return json({ error: "offer_closed" }, 403, origin);
     if (missingFoundingCheckoutConfig(env).length > 0) return json({ error: "checkout_not_ready" }, 503, origin);
+  } else if (vol7) {
+    if (!vol7CheckoutOpen(env)) return json({ error: "offer_closed" }, 403, origin);
+    if (missingFoundingCheckoutConfig(env).length > 0) return json({ error: "checkout_not_ready" }, 503, origin);
+  } else if (founding || support) {
+    if (missingFoundingCheckoutConfig(env).length > 0) return json({ error: "checkout_not_ready" }, 503, origin);
+  } else if (!workYouStillCarryCheckoutOpen(env)) {
+    return json({ error: "delivery_not_built" }, 403, origin);
   } else if (!checkoutReady(env)) {
     return json({ error: "checkout_not_ready" }, 503, origin);
   }
@@ -226,7 +288,21 @@ async function createPaymentIntent(request, env) {
   const name = support
     ? (typeof input.name === "string" && input.name.trim() ? input.name.trim() : "Supporter")
     : input.name.trim();
-  const amount = support ? supportAmount : founding ? FOUNDING_AMOUNT_CENTS : AMOUNT_CENTS;
+  if (vol7) {
+    // A founding-year buyer already has Volume 7 in their library; don't take a second payment for it.
+    const included = await env.DG_CHECKOUT_DB.prepare(
+      "SELECT 1 AS hit FROM founding_year_entitlements WHERE email = ? AND product = 'founding-year' LIMIT 1",
+    ).bind(email).first();
+    if (included) return json({ error: "already_included" }, 409, origin);
+  }
+  if (single) {
+    // A founding-year buyer already has Volumes 1-6, and a buyer who already owns this volume has it; don't take a second payment.
+    const included = await env.DG_CHECKOUT_DB.prepare(
+      "SELECT 1 AS hit FROM founding_year_entitlements WHERE email = ? AND product IN ('founding-year', ?) LIMIT 1",
+    ).bind(email, single.entitlement).first();
+    if (included) return json({ error: "already_included" }, 409, origin);
+  }
+  const amount = support ? supportAmount : single ? single.amount : vol7 ? VOL7_AMOUNT_CENTS : founding ? FOUNDING_AMOUNT_CENTS : AMOUNT_CENTS;
   await env.DG_CHECKOUT_DB.prepare(
     "INSERT INTO checkout_attempts (checkout_attempt_id, email, name, policy_accepted, status) VALUES (?, ?, ?, ?, 'created') ON CONFLICT(checkout_attempt_id) DO NOTHING",
   ).bind(input.checkoutAttemptId, email, name, support ? 0 : 1).run();
@@ -237,34 +313,50 @@ async function createPaymentIntent(request, env) {
     receipt_email: email,
     description: support
       ? "Digital Grandpa — Support the music (The Light Kept Traveling). Not tax-deductible."
+      : single
+      ? `Digital Grandpa — ${single.title} (Volume ${single.volume}, digital)`
+      : vol7
+      ? "Digital Grandpa — The Work You Still Carry (Volume 7, digital)"
       : founding
         ? "Digital Grandpa — Porch Light Library founding-year digital package"
         : "Digital Grandpa — The Work You Still Carry Reader & Listening Library",
     "automatic_payment_methods[enabled]": "true",
-    "metadata[offering]": support ? SUPPORT_OFFER : founding ? FOUNDING_OFFER : OFFERING_KEY,
+    "metadata[offering]": support ? SUPPORT_OFFER : single ? single.offeringKey : vol7 ? VOL7_OFFERING_KEY : founding ? FOUNDING_OFFER : OFFERING_KEY,
     "metadata[amount]": String(amount),
     "metadata[checkout_attempt_id]": input.checkoutAttemptId,
     "metadata[checkout_mode]": env.CHECKOUT_MODE || "test",
   });
+  form.set("metadata[email]", email);
+  form.set("metadata[name]", name);
   if (founding) {
     form.set("metadata[offer]", FOUNDING_OFFER);
     form.set("metadata[sku]", FOUNDING_SKU);
-    form.set("metadata[email]", email);
-    form.set("metadata[name]", name);
+  }
+  if (vol7) {
+    form.set("metadata[offer]", VOL7_OFFER);
+    form.set("metadata[sku]", VOL7_SKU);
+    form.set("metadata[stripe_product]", VOL7_STRIPE_PRODUCT);
+    form.set("metadata[stripe_price]", VOL7_STRIPE_PRICE);
   }
   if (support) {
     form.set("metadata[offer]", SUPPORT_OFFER);
     form.set("metadata[email]", email);
     form.set("metadata[name]", name);
   }
+  if (single) {
+    form.set("metadata[offer]", single.offer);
+    form.set("metadata[sku]", single.sku);
+    form.set("metadata[volume]", String(single.volume));
+    form.set("metadata[stripe_product]", single.product);
+    form.set("metadata[stripe_price]", single.price);
+  }
 
   try {
-    const idempotencyPrefix = support ? "dg-support" : founding ? "dg-fy" : "dg";
-    const paymentIntent = await stripeRequest(env, "/payment_intents", form, `${idempotencyPrefix}-${env.CHECKOUT_MODE || "test"}-${input.checkoutAttemptId}`);
+    const paymentIntent = await stripeRequest(env, "/payment_intents", form, `${support ? "dg-support" : single ? `dg-v${single.volume}` : vol7 ? "dg-v7" : founding ? "dg-fy" : "dg"}-${env.CHECKOUT_MODE || "test"}-${input.checkoutAttemptId}`);
     await env.DG_CHECKOUT_DB.prepare(
       "UPDATE checkout_attempts SET payment_intent_id = ?, status = 'payment_intent_created', updated_at = CURRENT_TIMESTAMP WHERE checkout_attempt_id = ?",
     ).bind(paymentIntent.id, input.checkoutAttemptId).run();
-    return json({ clientSecret: paymentIntent.client_secret, amount, currency: CURRENCY, offer: support ? SUPPORT_OFFER : founding ? FOUNDING_OFFER : OFFERING_KEY }, 200, origin);
+    return json({ clientSecret: paymentIntent.client_secret, amount, currency: CURRENCY, offer: support ? SUPPORT_OFFER : single ? single.offer : vol7 ? VOL7_OFFER : founding ? FOUNDING_OFFER : OFFERING_KEY }, 200, origin);
   } catch (error) {
     await env.DG_CHECKOUT_DB.prepare(
       "UPDATE checkout_attempts SET status = 'payment_intent_failed', updated_at = CURRENT_TIMESTAMP WHERE checkout_attempt_id = ?",
@@ -274,45 +366,101 @@ async function createPaymentIntent(request, env) {
   }
 }
 
-async function highLevelRequest(env, path, method, body = null) {
-  const headers = new Headers({
-    authorization: `Bearer ${env.HIGHLEVEL_PRIVATE_TOKEN}`,
-    accept: "application/json",
-    Version: env.HIGHLEVEL_API_VERSION || "v3",
-  });
-  if (body) headers.set("content-type", "application/json");
-  const response = await fetch(`https://services.leadconnectorhq.com${path}`, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(`HighLevel request failed with ${response.status}`);
-  return payload;
+async function ensureCheckoutContactsTable(env) {
+  await env.DG_CHECKOUT_DB.prepare(
+    "CREATE TABLE IF NOT EXISTS checkout_contacts (email TEXT PRIMARY KEY, name TEXT NOT NULL, tags TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)",
+  ).run();
 }
 
-async function findOrCreateHighLevelContact(env, attempt) {
-  const query = new URLSearchParams({ locationId: env.HIGHLEVEL_LOCATION_ID, query: attempt.email });
-  const matches = await highLevelRequest(env, `/contacts/?${query.toString()}`, "GET");
-  const existing = (matches.contacts || []).find((contact) => String(contact.email || "").toLowerCase() === attempt.email);
-  if (existing?.id) return existing.id;
-
-  const contact = await highLevelRequest(env, "/contacts/", "POST", {
-    locationId: env.HIGHLEVEL_LOCATION_ID,
-    name: attempt.name,
-    email: attempt.email,
-    source: "digitalgrandpa.org/owned-stripe-checkout",
-  });
-  if (!contact?.contact?.id) throw new Error("HighLevel contact response lacked an identifier");
-  return contact.contact.id;
+async function upsertCheckoutContact(env, email, name, addTags) {
+  await ensureCheckoutContactsTable(env);
+  const normalized = email.trim().toLowerCase();
+  const existing = await env.DG_CHECKOUT_DB.prepare("SELECT tags FROM checkout_contacts WHERE email = ?").bind(normalized).first();
+  const tags = new Set(parseTags(existing?.tags));
+  for (const tag of addTags) tags.add(tag);
+  await env.DG_CHECKOUT_DB.prepare(
+    "INSERT INTO checkout_contacts (email, name, tags) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET name = excluded.name, tags = excluded.tags, updated_at = CURRENT_TIMESTAMP",
+  ).bind(normalized, name.trim() || "Reader", formatTags(tags)).run();
+  return formatTags(tags);
 }
 
-async function grantLibraryAccess(env, contactId) {
-  const locationId = encodeURIComponent(env.HIGHLEVEL_LOCATION_ID);
-  return highLevelRequest(env, `/courses/enrollments?locationId=${locationId}`, "POST", {
-    contactId,
-    offerId: env.HIGHLEVEL_OFFER_ID,
-  });
+function libraryPaymentMatches(paymentIntent, env) {
+  return Boolean(paymentIntent)
+    && paymentIntent.metadata?.offering === OFFERING_KEY
+    && paymentIntent.metadata?.checkout_mode === (env.CHECKOUT_MODE || "test")
+    && paymentIntent.amount === AMOUNT_CENTS
+    && paymentIntent.currency === CURRENCY;
+}
+
+async function workYouStillCarrySucceeded(env, event, paymentIntent) {
+  if (!libraryPaymentMatches(paymentIntent, env) || paymentIntent.status !== "succeeded") return json({ received: true });
+  const eventClaim = await claimEvent(env, event.id);
+  if (eventClaim === "completed") return json({ received: true, duplicate: true });
+  if (eventClaim === "processing") return json({ received: false }, 409);
+
+  try {
+    const attempt = paymentIntent.metadata?.checkout_attempt_id
+      ? await env.DG_CHECKOUT_DB.prepare(
+          "SELECT checkout_attempt_id, email, name, policy_accepted, status FROM checkout_attempts WHERE checkout_attempt_id = ? AND payment_intent_id = ?",
+        ).bind(paymentIntent.metadata.checkout_attempt_id, paymentIntent.id).first()
+      : null;
+    if (!attempt || attempt.policy_accepted !== 1) throw new Error("No approved checkout attempt matched payment event");
+
+    await upsertCheckoutContact(env, attempt.email, attempt.name, [LIBRARY_PURCHASE_TAG]);
+    if (missingDeliveryConfig(env).length > 0) throw new Error("delivery_not_configured");
+    await fulfillWorkYouStillCarryPurchase(env, { event, paymentIntent, email: attempt.email, name: attempt.name });
+    await env.DG_CHECKOUT_DB.batch([
+      env.DG_CHECKOUT_DB.prepare("UPDATE checkout_attempts SET status = 'fulfilled', updated_at = CURRENT_TIMESTAMP WHERE checkout_attempt_id = ?")
+        .bind(attempt.checkout_attempt_id),
+      env.DG_CHECKOUT_DB.prepare("UPDATE stripe_events SET status = 'completed', updated_at = CURRENT_TIMESTAMP WHERE event_id = ?").bind(event.id),
+    ]);
+    console.log("Digital Grandpa $297 purchase recorded without HighLevel", { paymentIntent: paymentIntent.id });
+    return json({ received: true });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message.slice(0, 500) : "unknown fulfillment error";
+    await env.DG_CHECKOUT_DB.prepare(
+      "UPDATE stripe_events SET status = 'failed', last_error = ?, updated_at = CURRENT_TIMESTAMP WHERE event_id = ?",
+    ).bind(reason, event.id).run();
+    console.error("Digital Grandpa fulfillment failed", { eventId: event.id, reason });
+    return json({ received: false }, 500);
+  }
+}
+
+async function workYouStillCarryFailed(env, event, paymentIntent) {
+  if (!libraryPaymentMatches(paymentIntent, env)) return json({ received: true });
+  const eventClaim = await claimEvent(env, event.id);
+  if (eventClaim === "completed") return json({ received: true, duplicate: true });
+  if (eventClaim === "processing") return json({ received: false }, 409);
+
+  try {
+    let email = String(paymentIntent.metadata?.email || "").trim().toLowerCase();
+    let name = String(paymentIntent.metadata?.name || "Reader").trim();
+    if (!isEmail(email) && paymentIntent.id) {
+      const attempt = await env.DG_CHECKOUT_DB.prepare("SELECT email, name FROM checkout_attempts WHERE payment_intent_id = ?").bind(paymentIntent.id).first();
+      if (attempt) {
+        email = String(attempt.email || "").trim().toLowerCase();
+        name = String(attempt.name || name).trim();
+      }
+    }
+    if (!isEmail(email)) {
+      await env.DG_CHECKOUT_DB.prepare(
+        "UPDATE stripe_events SET status = 'failed', last_error = ?, updated_at = CURRENT_TIMESTAMP WHERE event_id = ?",
+      ).bind("Failed $297 payment was missing an email", event.id).run();
+      console.error("Digital Grandpa failed payment had no email", { eventId: event.id });
+      return json({ received: false }, 500);
+    }
+    await upsertCheckoutContact(env, email, name, [LIBRARY_FAILED_TAG]);
+    await env.DG_CHECKOUT_DB.prepare("UPDATE stripe_events SET status = 'completed', updated_at = CURRENT_TIMESTAMP WHERE event_id = ?").bind(event.id).run();
+    console.log("Digital Grandpa $297 failed authorization recorded", { email });
+    return json({ received: true });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message.slice(0, 500) : "unknown failure record error";
+    await env.DG_CHECKOUT_DB.prepare(
+      "UPDATE stripe_events SET status = 'failed', last_error = ?, updated_at = CURRENT_TIMESTAMP WHERE event_id = ?",
+    ).bind(reason, event.id).run();
+    console.error("Digital Grandpa failed-authorization record failed", { eventId: event.id, reason });
+    return json({ received: false }, 500);
+  }
 }
 
 async function claimEvent(env, eventId) {
@@ -375,6 +523,235 @@ async function sendFoundingReceipt(env, email, name) {
   });
   if (!response.ok) throw new Error(`SendGrid request failed with ${response.status}`);
   return "sent";
+}
+
+function foundingPaymentMatches(paymentIntent, env) {
+  return Boolean(paymentIntent)
+    && paymentIntent.metadata?.offer === FOUNDING_OFFER
+    && paymentIntent.metadata?.sku === FOUNDING_SKU
+    && paymentIntent.metadata?.checkout_mode === (env.CHECKOUT_MODE || "test")
+    && paymentIntent.amount === FOUNDING_AMOUNT_CENTS
+    && paymentIntent.currency === CURRENCY;
+}
+
+async function finishFoundingEvent(env, eventId, status, lastError = null) {
+  if (status === "completed") {
+    await env.DG_CHECKOUT_DB.prepare("UPDATE stripe_events SET status = 'completed', updated_at = CURRENT_TIMESTAMP WHERE event_id = ?").bind(eventId).run();
+    return;
+  }
+  await env.DG_CHECKOUT_DB.prepare(
+    "UPDATE stripe_events SET status = 'failed', last_error = ?, updated_at = CURRENT_TIMESTAMP WHERE event_id = ?",
+  ).bind(String(lastError || "unknown").slice(0, 500), eventId).run();
+}
+
+async function foundingYearSucceeded(env, event, paymentIntent) {
+  if (!foundingPaymentMatches(paymentIntent, env) || paymentIntent.status !== "succeeded") return json({ received: true });
+  const eventClaim = await claimEvent(env, event.id);
+  if (eventClaim === "completed") return json({ received: true, duplicate: true });
+  if (eventClaim === "processing") return json({ received: false }, 409);
+
+  const email = String(paymentIntent.metadata?.email || "").trim().toLowerCase();
+  const name = String(paymentIntent.metadata?.name || "Reader").trim();
+  if (!isEmail(email)) {
+    await finishFoundingEvent(env, event.id, "failed", "Founding-year payment was missing an email");
+    return json({ received: false }, 500);
+  }
+
+  try {
+    await upsertFoundingContact(env, email, name, [FOUNDING_PURCHASE_TAG]);
+    const missing = missingDeliveryConfig(env);
+    if (missing.length > 0) throw new Error(`Founding-year delivery not configured: ${missing.join(", ")}`);
+    const delivery = await fulfillFoundingPurchase(env, { event, paymentIntent, email, name });
+    await finishFoundingEvent(env, event.id, "completed");
+    console.log("Founding-year purchase delivered", { paymentIntent: paymentIntent.id, email: delivery.email });
+    return json({ received: true });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "unknown founding-year fulfillment error";
+    await finishFoundingEvent(env, event.id, "failed", reason);
+    console.error("Founding-year fulfillment failed", { eventId: event.id, reason });
+    return json({ received: false }, 500);
+  }
+}
+
+async function foundingYearFailed(env, event, paymentIntent) {
+  if (!foundingPaymentMatches(paymentIntent, env)) return json({ received: true });
+  const eventClaim = await claimEvent(env, event.id);
+  if (eventClaim === "completed") return json({ received: true, duplicate: true });
+  if (eventClaim === "processing") return json({ received: false }, 409);
+
+  const email = String(paymentIntent.metadata?.email || "").trim().toLowerCase();
+  const name = String(paymentIntent.metadata?.name || "Reader").trim();
+  if (!isEmail(email)) {
+    await finishFoundingEvent(env, event.id, "failed", "Failed founding-year payment was missing an email");
+    console.error("Founding-year failed payment had no email", { eventId: event.id });
+    return json({ received: false }, 500);
+  }
+
+  try {
+    await upsertFoundingContact(env, email, name, [FOUNDING_FAILED_TAG]);
+    await finishFoundingEvent(env, event.id, "completed");
+    console.log("Founding-year failed authorization recorded", { email });
+    return json({ received: true });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "unknown founding-year failure record error";
+    await finishFoundingEvent(env, event.id, "failed", reason);
+    console.error("Founding-year failed-authorization record failed", { eventId: event.id, reason });
+    return json({ received: false }, 500);
+  }
+}
+
+
+function vol7PaymentMatches(paymentIntent, env) {
+  return Boolean(paymentIntent)
+    && paymentIntent.metadata?.offer === VOL7_OFFER
+    && paymentIntent.metadata?.sku === VOL7_SKU
+    && paymentIntent.metadata?.checkout_mode === (env.CHECKOUT_MODE || "test")
+    && paymentIntent.amount === VOL7_AMOUNT_CENTS
+    && paymentIntent.currency === CURRENCY;
+}
+
+// Volume 7 standalone ($29.95). A mismatching amount or metadata is ignored, never fulfilled.
+async function vol7Succeeded(env, event, paymentIntent) {
+  if (!vol7PaymentMatches(paymentIntent, env) || paymentIntent.status !== "succeeded") return json({ received: true });
+  const eventClaim = await claimEvent(env, event.id);
+  if (eventClaim === "completed") return json({ received: true, duplicate: true });
+  if (eventClaim === "processing") return json({ received: false }, 409);
+
+  const email = String(paymentIntent.metadata?.email || "").trim().toLowerCase();
+  const name = String(paymentIntent.metadata?.name || "Reader").trim();
+  if (!isEmail(email)) {
+    await finishFoundingEvent(env, event.id, "failed", "Volume 7 payment was missing an email");
+    return json({ received: false }, 500);
+  }
+  try {
+    await upsertFoundingContact(env, email, name, [VOL7_PURCHASE_TAG]);
+    const missing = missingDeliveryConfig(env);
+    if (missing.length > 0) throw new Error(`Volume 7 delivery not configured: ${missing.join(", ")}`);
+    const delivery = await fulfillWorkYouStillCarryPurchase(env, { event, paymentIntent, email, name });
+    if (paymentIntent.metadata?.checkout_attempt_id) {
+      await env.DG_CHECKOUT_DB.prepare("UPDATE checkout_attempts SET status = 'fulfilled', updated_at = CURRENT_TIMESTAMP WHERE checkout_attempt_id = ? AND payment_intent_id = ?")
+        .bind(paymentIntent.metadata.checkout_attempt_id, paymentIntent.id).run();
+    }
+    await finishFoundingEvent(env, event.id, "completed");
+    console.log("Volume 7 purchase delivered", { paymentIntent: paymentIntent.id, email: delivery.email });
+    return json({ received: true });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "unknown Volume 7 fulfillment error";
+    await finishFoundingEvent(env, event.id, "failed", reason);
+    console.error("Volume 7 fulfillment failed", { eventId: event.id, reason });
+    return json({ received: false }, 500);
+  }
+}
+
+// A declined or failed Volume 7 payment saves the contact tagged failed-authorization. It is never tagged as a purchase.
+async function vol7Failed(env, event, paymentIntent) {
+  if (!vol7PaymentMatches(paymentIntent, env)) return json({ received: true });
+  const eventClaim = await claimEvent(env, event.id);
+  if (eventClaim === "completed") return json({ received: true, duplicate: true });
+  if (eventClaim === "processing") return json({ received: false }, 409);
+
+  let email = String(paymentIntent.metadata?.email || "").trim().toLowerCase();
+  let name = String(paymentIntent.metadata?.name || "Reader").trim();
+  if (!isEmail(email) && paymentIntent.id) {
+    const attempt = await env.DG_CHECKOUT_DB.prepare("SELECT email, name FROM checkout_attempts WHERE payment_intent_id = ?").bind(paymentIntent.id).first();
+    if (attempt) {
+      email = String(attempt.email || "").trim().toLowerCase();
+      name = String(attempt.name || name).trim();
+    }
+  }
+  if (!isEmail(email)) {
+    await finishFoundingEvent(env, event.id, "failed", "Failed Volume 7 payment was missing an email");
+    console.error("Volume 7 failed payment had no email", { eventId: event.id });
+    return json({ received: false }, 500);
+  }
+  try {
+    await upsertFoundingContact(env, email, name, [VOL7_FAILED_TAG]);
+    await finishFoundingEvent(env, event.id, "completed");
+    console.log("Volume 7 failed authorization recorded", { email });
+    return json({ received: true });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "unknown Volume 7 failure record error";
+    await finishFoundingEvent(env, event.id, "failed", reason);
+    console.error("Volume 7 failed-authorization record failed", { eventId: event.id, reason });
+    return json({ received: false }, 500);
+  }
+}
+
+function singlePaymentMatches(paymentIntent, env) {
+  const single = singleOffer(paymentIntent?.metadata?.offer);
+  return Boolean(paymentIntent && single)
+    && paymentIntent.metadata?.sku === single.sku
+    && paymentIntent.metadata?.checkout_mode === (env.CHECKOUT_MODE || "test")
+    && paymentIntent.amount === single.amount
+    && paymentIntent.currency === CURRENCY;
+}
+
+// Volumes 1-6 one at a time. Only the signed webhook fulfils; a mismatching amount or metadata is ignored, never fulfilled.
+async function singleSucceeded(env, event, paymentIntent) {
+  if (!singlePaymentMatches(paymentIntent, env) || paymentIntent.status !== "succeeded") return json({ received: true });
+  const single = singleOffer(paymentIntent.metadata.offer);
+  const eventClaim = await claimEvent(env, event.id);
+  if (eventClaim === "completed") return json({ received: true, duplicate: true });
+  if (eventClaim === "processing") return json({ received: false }, 409);
+
+  const email = String(paymentIntent.metadata?.email || "").trim().toLowerCase();
+  const name = String(paymentIntent.metadata?.name || "Reader").trim();
+  if (!isEmail(email)) {
+    await finishFoundingEvent(env, event.id, "failed", `Volume ${single.volume} payment was missing an email`);
+    return json({ received: false }, 500);
+  }
+  try {
+    await upsertFoundingContact(env, email, name, [single.purchaseTag]);
+    const missing = missingDeliveryConfig(env);
+    if (missing.length > 0) throw new Error(`Volume ${single.volume} delivery not configured: ${missing.join(", ")}`);
+    const delivery = await fulfillSingleVolumePurchase(env, { event, paymentIntent, email, name, volume: single.volume });
+    if (paymentIntent.metadata?.checkout_attempt_id) {
+      await env.DG_CHECKOUT_DB.prepare("UPDATE checkout_attempts SET status = 'fulfilled', updated_at = CURRENT_TIMESTAMP WHERE checkout_attempt_id = ? AND payment_intent_id = ?")
+        .bind(paymentIntent.metadata.checkout_attempt_id, paymentIntent.id).run();
+    }
+    await finishFoundingEvent(env, event.id, "completed");
+    console.log("Single volume purchase delivered", { volume: single.volume, paymentIntent: paymentIntent.id, email: delivery.email });
+    return json({ received: true });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : `unknown Volume ${single.volume} fulfillment error`;
+    await finishFoundingEvent(env, event.id, "failed", reason);
+    console.error("Single volume fulfillment failed", { volume: single.volume, eventId: event.id, reason });
+    return json({ received: false }, 500);
+  }
+}
+
+// A declined or failed Volume 1-6 payment saves the contact tagged failed-authorization. It is never tagged as a purchase.
+async function singleFailed(env, event, paymentIntent) {
+  if (!singlePaymentMatches(paymentIntent, env)) return json({ received: true });
+  const single = singleOffer(paymentIntent.metadata.offer);
+  const eventClaim = await claimEvent(env, event.id);
+  if (eventClaim === "completed") return json({ received: true, duplicate: true });
+  if (eventClaim === "processing") return json({ received: false }, 409);
+
+  let email = String(paymentIntent.metadata?.email || "").trim().toLowerCase();
+  let name = String(paymentIntent.metadata?.name || "Reader").trim();
+  if (!isEmail(email) && paymentIntent.id) {
+    const attempt = await env.DG_CHECKOUT_DB.prepare("SELECT email, name FROM checkout_attempts WHERE payment_intent_id = ?").bind(paymentIntent.id).first();
+    if (attempt) {
+      email = String(attempt.email || "").trim().toLowerCase();
+      name = String(attempt.name || name).trim();
+    }
+  }
+  if (!isEmail(email)) {
+    await finishFoundingEvent(env, event.id, "failed", `Failed Volume ${single.volume} payment was missing an email`);
+    return json({ received: false }, 500);
+  }
+  try {
+    await upsertFoundingContact(env, email, name, [SINGLE_FAILED_TAG]);
+    await finishFoundingEvent(env, event.id, "completed");
+    console.log("Single volume failed authorization recorded", { volume: single.volume, email });
+    return json({ received: true });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : `unknown Volume ${single.volume} failure record error`;
+    await finishFoundingEvent(env, event.id, "failed", reason);
+    console.error("Single volume failed-authorization record failed", { volume: single.volume, eventId: event.id, reason });
+    return json({ received: false }, 500);
+  }
 }
 
 function supportDollars(cents) {
@@ -554,81 +931,6 @@ async function supportSucceeded(env, event, paymentIntent) {
   }
 }
 
-function foundingPaymentMatches(paymentIntent, env) {
-  return Boolean(paymentIntent)
-    && paymentIntent.metadata?.offer === FOUNDING_OFFER
-    && paymentIntent.metadata?.sku === FOUNDING_SKU
-    && paymentIntent.metadata?.checkout_mode === (env.CHECKOUT_MODE || "test")
-    && paymentIntent.amount === FOUNDING_AMOUNT_CENTS
-    && paymentIntent.currency === CURRENCY;
-}
-
-async function finishFoundingEvent(env, eventId, status, lastError = null) {
-  if (status === "completed") {
-    await env.DG_CHECKOUT_DB.prepare("UPDATE stripe_events SET status = 'completed', updated_at = CURRENT_TIMESTAMP WHERE event_id = ?").bind(eventId).run();
-    return;
-  }
-  await env.DG_CHECKOUT_DB.prepare(
-    "UPDATE stripe_events SET status = 'failed', last_error = ?, updated_at = CURRENT_TIMESTAMP WHERE event_id = ?",
-  ).bind(String(lastError || "unknown").slice(0, 500), eventId).run();
-}
-
-async function foundingYearSucceeded(env, event, paymentIntent) {
-  if (!foundingPaymentMatches(paymentIntent, env) || paymentIntent.status !== "succeeded") return json({ received: true });
-  const eventClaim = await claimEvent(env, event.id);
-  if (eventClaim === "completed") return json({ received: true, duplicate: true });
-  if (eventClaim === "processing") return json({ received: false }, 409);
-
-  const email = String(paymentIntent.metadata?.email || "").trim().toLowerCase();
-  const name = String(paymentIntent.metadata?.name || "Reader").trim();
-  if (!isEmail(email)) {
-    await finishFoundingEvent(env, event.id, "failed", "Founding-year payment was missing an email");
-    return json({ received: false }, 500);
-  }
-
-  try {
-    await upsertFoundingContact(env, email, name, [FOUNDING_PURCHASE_TAG]);
-    const missing = missingDeliveryConfig(env);
-    if (missing.length > 0) throw new Error(`Founding-year delivery not configured: ${missing.join(", ")}`);
-    const delivery = await fulfillFoundingPurchase(env, { event, paymentIntent, email, name });
-    await finishFoundingEvent(env, event.id, "completed");
-    console.log("Founding-year purchase delivered", { paymentIntent: paymentIntent.id, email: delivery.email });
-    return json({ received: true });
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : "unknown founding-year fulfillment error";
-    await finishFoundingEvent(env, event.id, "failed", reason);
-    console.error("Founding-year fulfillment failed", { eventId: event.id, reason });
-    return json({ received: false }, 500);
-  }
-}
-
-async function foundingYearFailed(env, event, paymentIntent) {
-  if (!foundingPaymentMatches(paymentIntent, env)) return json({ received: true });
-  const eventClaim = await claimEvent(env, event.id);
-  if (eventClaim === "completed") return json({ received: true, duplicate: true });
-  if (eventClaim === "processing") return json({ received: false }, 409);
-
-  const email = String(paymentIntent.metadata?.email || "").trim().toLowerCase();
-  const name = String(paymentIntent.metadata?.name || "Reader").trim();
-  if (!isEmail(email)) {
-    await finishFoundingEvent(env, event.id, "failed", "Failed founding-year payment was missing an email");
-    console.error("Founding-year failed payment had no email", { eventId: event.id });
-    return json({ received: false }, 500);
-  }
-
-  try {
-    await upsertFoundingContact(env, email, name, [FOUNDING_FAILED_TAG]);
-    await finishFoundingEvent(env, event.id, "completed");
-    console.log("Founding-year failed authorization recorded", { email });
-    return json({ received: true });
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : "unknown founding-year failure record error";
-    await finishFoundingEvent(env, event.id, "failed", reason);
-    console.error("Founding-year failed-authorization record failed", { eventId: event.id, reason });
-    return json({ received: false }, 500);
-  }
-}
-
 // Thank-you page lookup. The browser proves it owns the PaymentIntent with its client secret
 // (Stripe adds payment_intent and payment_intent_client_secret to the return URL). Access still
 // comes only from the signed webhook: until it has run, this answers { ready: false }.
@@ -647,7 +949,7 @@ async function libraryLink(request, env) {
   } catch {
     return json({ error: "lookup_failed" }, 502, origin);
   }
-  if (!foundingPaymentMatches(paymentIntent, env) || paymentIntent.client_secret !== clientSecret) return json({ error: "not_found" }, 404, origin);
+  if (!(foundingPaymentMatches(paymentIntent, env) || vol7PaymentMatches(paymentIntent, env) || singlePaymentMatches(paymentIntent, env) || libraryPaymentMatches(paymentIntent, env)) || paymentIntent.client_secret !== clientSecret) return json({ error: "not_found" }, 404, origin);
   if (paymentIntent.status === "processing") return json({ ready: false, status: "processing" }, 200, origin);
   if (paymentIntent.status !== "succeeded") return json({ ready: false, status: "not_paid" }, 200, origin);
   const row = await env.DG_CHECKOUT_DB.prepare(
@@ -712,42 +1014,21 @@ async function webhook(request, env) {
     if (event.type === "payment_intent.payment_failed") return foundingYearFailed(env, event, paymentIntent);
     return json({ received: true });
   }
-  if (event.type !== "payment_intent.succeeded") return json({ received: true });
-
-  if (!paymentIntent || paymentIntent.metadata?.offering !== OFFERING_KEY || paymentIntent.metadata?.checkout_mode !== (env.CHECKOUT_MODE || "test")) {
+  if (paymentIntent?.metadata?.offer === VOL7_OFFER) {
+    if (event.type === "payment_intent.succeeded") return vol7Succeeded(env, event, paymentIntent);
+    if (event.type === "payment_intent.payment_failed") return vol7Failed(env, event, paymentIntent);
     return json({ received: true });
   }
-  if (paymentIntent.amount !== AMOUNT_CENTS || paymentIntent.currency !== CURRENCY || paymentIntent.status !== "succeeded") {
+  if (singleOffer(paymentIntent?.metadata?.offer)) {
+    if (event.type === "payment_intent.succeeded") return singleSucceeded(env, event, paymentIntent);
+    if (event.type === "payment_intent.payment_failed") return singleFailed(env, event, paymentIntent);
     return json({ received: true });
   }
-
-  const eventClaim = await claimEvent(env, event.id);
-  if (eventClaim === "completed") return json({ received: true, duplicate: true });
-  if (eventClaim === "processing") return json({ received: false }, 409);
-
-  try {
-    const attempt = await env.DG_CHECKOUT_DB.prepare(
-      "SELECT checkout_attempt_id, email, name, policy_accepted, status FROM checkout_attempts WHERE checkout_attempt_id = ? AND payment_intent_id = ?",
-    ).bind(paymentIntent.metadata.checkout_attempt_id, paymentIntent.id).first();
-    if (!attempt || attempt.policy_accepted !== 1) throw new Error("No approved checkout attempt matched payment event");
-
-    const contactId = await findOrCreateHighLevelContact(env, attempt);
-    const enrollment = await grantLibraryAccess(env, contactId);
-    await env.DG_CHECKOUT_DB.batch([
-      env.DG_CHECKOUT_DB.prepare("UPDATE checkout_attempts SET status = 'fulfilled', highlevel_contact_id = ?, highlevel_enrollment_id = ?, updated_at = CURRENT_TIMESTAMP WHERE checkout_attempt_id = ?")
-        .bind(contactId, enrollment.offerId || env.HIGHLEVEL_OFFER_ID, attempt.checkout_attempt_id),
-      env.DG_CHECKOUT_DB.prepare("UPDATE stripe_events SET status = 'completed', updated_at = CURRENT_TIMESTAMP WHERE event_id = ?").bind(event.id),
-    ]);
-    return json({ received: true });
-  } catch (error) {
-    const reason = error instanceof Error ? error.message.slice(0, 500) : "unknown fulfillment error";
-    await env.DG_CHECKOUT_DB.prepare(
-      "UPDATE stripe_events SET status = 'failed', last_error = ?, updated_at = CURRENT_TIMESTAMP WHERE event_id = ?",
-    ).bind(reason, event.id).run();
-    console.error("Digital Grandpa fulfillment failed", { eventId: event.id, reason });
-    return json({ received: false }, 500);
-  }
+  if (event.type === "payment_intent.succeeded") return workYouStillCarrySucceeded(env, event, paymentIntent);
+  if (event.type === "payment_intent.payment_failed") return workYouStillCarryFailed(env, event, paymentIntent);
+  return json({ received: true });
 }
+
 
 // <token> or <token>/files/<fileKey>
 function libraryRoute(env, request, rest) {
@@ -761,11 +1042,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
-    // A dedicated library host (library.digitalgrandpa.org, path "/") serves only buyer pages.
-    // The test worker keeps the API on the same host and puts the library under /library, so a path prefix must not capture /api.
+    // library.digitalgrandpa.org (worker custom domain, no path prefix) serves only buyer library pages and file hand-offs.
+    // If DELIVERY_BASE_URL has a path prefix (the test workers.dev /library URL), the same host still serves the checkout API.
     const deliveryBase = env.DELIVERY_BASE_URL ? new URL(env.DELIVERY_BASE_URL) : null;
-    const deliveryIsHostRoot = deliveryBase && (deliveryBase.pathname === "/" || deliveryBase.pathname === "");
-    if (deliveryBase && url.hostname === deliveryBase.hostname && deliveryIsHostRoot) {
+    const libraryOnlyHost = Boolean(deliveryBase) && url.hostname === deliveryBase.hostname && (deliveryBase.pathname === "/" || deliveryBase.pathname === "");
+    if (libraryOnlyHost) {
       if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
       if (path === "/" || path === "") return Response.redirect("https://digitalgrandpa.org/founding-year", 302);
       if (path === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n", { headers: { "content-type": "text/plain" } });
@@ -779,25 +1060,29 @@ export default {
       const origin = clientOrigin(request, env);
       if (!origin) return json({ error: "origin_not_allowed" }, 403);
       const offer = new URL(request.url).searchParams.get("offer") || "";
-      if (offer && !isFoundingOffer(offer) && !isSupportOffer(offer)) return json({ error: "unknown_offer" }, 400, origin);
-      const founding = isFoundingOffer(offer);
+      const single = singleOffer(offer);
       const support = isSupportOffer(offer);
-      const missing = founding || support ? missingFoundingCheckoutConfig(env) : missingCheckoutConfig(env);
-      const ready = missing.length === 0;
+      if (offer && !isFoundingOffer(offer) && !support && !isVol7Offer(offer) && !single) return json({ error: "unknown_offer" }, 400, origin);
+      const founding = isFoundingOffer(offer);
+      const vol7 = isVol7Offer(offer);
+      const missing = founding || support || vol7 || single ? missingFoundingCheckoutConfig(env) : missingCheckoutConfig(env);
+      const libraryOpen = founding || support || (single ? singlesCheckoutOpen(env) : vol7 ? vol7CheckoutOpen(env) : workYouStillCarryCheckoutOpen(env));
+      const ready = missing.length === 0 && libraryOpen;
       return json({
         ready,
         mode: env.CHECKOUT_MODE || "test",
-        offer: support ? SUPPORT_OFFER : founding ? FOUNDING_OFFER : OFFERING_KEY,
-        priceLabel: support ? "Support the music" : founding ? "$99 USD · one time" : "$297 USD · one time",
-        amount: support ? null : founding ? FOUNDING_AMOUNT_CENTS : AMOUNT_CENTS,
+        offer: support ? SUPPORT_OFFER : single ? single.offer : vol7 ? VOL7_OFFER : founding ? FOUNDING_OFFER : OFFERING_KEY,
+        priceLabel: support ? "Support the music" : single ? single.priceLabel : vol7 ? "$29.95 USD · one time" : founding ? "$99 USD · one time" : "$297 USD · one time",
+        amount: support ? null : single ? single.amount : vol7 ? VOL7_AMOUNT_CENTS : founding ? FOUNDING_AMOUNT_CENTS : AMOUNT_CENTS,
         amountMin: support ? SUPPORT_MIN_CENTS : undefined,
         amountMax: support ? SUPPORT_MAX_CENTS : undefined,
         suggested: support ? SUPPORT_SUGGESTED_CENTS : undefined,
         taxDeductible: support ? false : undefined,
         currency: CURRENCY,
         publishableKey: ready ? env.STRIPE_PUBLISHABLE_KEY : null,
-        windowOpen: founding ? foundingWindowOpen(env) : true,
+        windowOpen: founding ? foundingWindowOpen(env) : libraryOpen,
         missing,
+        ...(!founding && !vol7 && !single && !libraryOpen ? { reason: "delivery_not_built" } : {}),
       }, 200, origin);
     }
     if (request.method === "POST" && path === "/api/checkout/payment-intent") return createPaymentIntent(request, env);
@@ -823,6 +1108,20 @@ export const internals = {
   FOUNDING_PURCHASE_TAG,
   FOUNDING_FAILED_TAG,
   FOUNDING_RECEIPT_LINE,
+  VOL7_OFFER,
+  VOL7_AMOUNT_CENTS,
+  VOL7_SKU,
+  VOL7_PURCHASE_TAG,
+  VOL7_FAILED_TAG,
+  VOL7_STRIPE_PRODUCT,
+  VOL7_STRIPE_PRICE,
+  vol7CheckoutOpen,
+  SINGLE_VOLUMES,
+  SINGLE_FAILED_TAG,
+  singlesCheckoutOpen,
+  LIBRARY_PURCHASE_TAG,
+  LIBRARY_FAILED_TAG,
+  workYouStillCarryCheckoutOpen,
   verifyStripeSignature,
   constantTimeEqual,
   fromHex,

@@ -12,11 +12,14 @@ export function makeD1(file = ":memory:") {
   const db = new DatabaseSync(file);
   db.exec(readFileSync(path.join(here, "..", "schema.sql"), "utf8"));
   db.exec(readFileSync(path.join(here, "..", "migrations", "0002_founding_year_delivery.sql"), "utf8"));
+  db.exec(readFileSync(path.join(here, "..", "migrations", "0005_product_columns.sql"), "utf8"));
+  db.exec(readFileSync(path.join(here, "..", "migrations", "0006_pl7_files.sql"), "utf8"));
+  db.exec(readFileSync(path.join(here, "..", "migrations", "0004_sharing_protection.sql"), "utf8"));
   db.exec(readFileSync(path.join(here, "..", "migrations", "0010_music_support.sql"), "utf8"));
   db.exec(readFileSync(path.join(here, "..", "migrations", "0011_music_support_notices.sql"), "utf8"));
   const stmt = (sql, args = []) => ({
     bind: (...values) => stmt(sql, values),
-    async run() { const r = db.prepare(sql).run(...args); return { success: true, meta: { changes: Number(r.changes) } }; },
+    async run() { const r = db.prepare(sql).run(...args); return { success: true, meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } }; },
     async first() { return db.prepare(sql).get(...args) ?? null; },
     async all() { return { results: db.prepare(sql).all(...args) }; },
     _exec() { return db.prepare(sql).run(...args); },
@@ -88,15 +91,22 @@ globalThis.crypto.subtle.digest = async (algorithm, data) => {
 };
 
 // Starts the local nginx built from the STAGED droplet config (nginx-local/), returns { base, secret, stop }.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 export function startLocalNginx() {
-  // Local rig (see droplet/make-local-test-conf.py). Default matches the Grok Bot box.
-  const dir = process.env.NGINX_LOCAL_DIR || "/workspace/dg-delivery-staging/nginx-local";
+  const dir = path.join(here, "..", "..", "nginx-local");
   const secret = `local_test_secret_${crypto.randomBytes(12).toString("hex")}`;
-  execFileSync("python3", [path.join(here, "..", "droplet", "make-local-test-conf.py"), secret], { env: { ...process.env, NGINX_LOCAL_DIR: dir } });
+  execFileSync("python3", [path.join(dir, "make-conf.py"), secret]);
   const bin = path.join(dir, "pkg/root/usr/sbin/nginx");
   const args = ["-p", dir, "-c", path.join(dir, "conf/nginx.conf")];
   try { execFileSync(bin, [...args, "-s", "stop"], { stdio: "ignore" }); } catch {}
   execFileSync(bin, args);
-  return { base: "http://127.0.0.1:8797", secret, stop: () => { try { execFileSync(bin, [...args, "-s", "stop"]); } catch {} } };
+  // Droplet stamper on 127.0.0.1:8796 (production uses 8798), same code that would run on the droplet.
+  const stamper = spawn("python3", [path.join(here, "..", "..", "droplet", "stamper", "porch_light_stamper.py"), "serve"], {
+    env: { ...process.env, PL_SRC_DIR: path.join(dir, "srv/v1"), PL_STAMP_DIR: path.join(dir, "srv/stamped"),
+      PL_SECRET_FILE: path.join(dir, "conf/secure-link-secret.conf"), PL_PORT: "8796", PL_CACHE_HOURS: "48" },
+    stdio: ["ignore", "ignore", "pipe"],
+  });
+  stamper.stderr.on("data", (d) => { if (process.env.STAMPER_LOG) process.stderr.write(d); });
+  execFileSync("python3", ["-c", "import socket,time\nfor _ in range(50):\n  try: socket.create_connection(('127.0.0.1',8796),0.2).close(); break\n  except OSError: time.sleep(0.1)"]);
+  return { base: "http://127.0.0.1:8799", secret, stampDir: path.join(dir, "srv/stamped"), stop: () => { try { stamper.kill(); } catch {} try { execFileSync(bin, [...args, "-s", "stop"]); } catch {} } };
 }
