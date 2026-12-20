@@ -354,6 +354,50 @@
     <section class="section section--mist"><div class="shell section-grid"><div><div class="eyebrow">Begin here</div><h2>Field notes for rebuilding seasons.</h2><p class="muted">Short, readable reflections for people carrying questions that do not fit in a slogan.</p><a class="button button--quiet" href="field-notes.html">Open Field Notes</a></div><div class="note-list"><a class="note" href="field-notes.html#starting-again"><small>Founder reflection</small><h3>Starting Again Without Pretending Nothing Happened</h3><p>Rebuilding does not require erasing the road behind you.</p></a><a class="note" href="field-notes.html#story-consent"><small>Editorial practice</small><h3>Your Story Is Not Public Property</h3><p>Why consent, context, and a removal path come before sharing.</p></a><a class="note" href="field-notes.html#steady-work"><small>Founder reflection</small><h3>What Steady Work Looks Like When Nobody Is Applauding</h3><p>Small honest actions are still actions that count.</p></a></div></div></section>
     <section class="section"><div class="shell"><div class="section-grid"><div><div class="eyebrow">A protected archive</div><h2>Stories will grow only by consent.</h2></div><div><p class="lede">The Digital Grandpa archive is being built slowly and carefully. Phase one invites readers to understand the approach; it does not collect stories, health information, crisis details, or sensitive history through this site.</p><p><a href="stories.html">Read how stories, attribution, review, and removal will work.</a></p></div></div></div></section>
     <section class="section section--paper"><div class="shell"><div class="card-grid"><article class="card"><h3>Resources without a runaround</h3><p>Public starting points are labeled clearly. Digital Grandpa does not provide emergency, clinical, legal, or financial services.</p><a href="resources.html">Open resources</a></article><article class="card"><h3>A separate relationship with Beacon</h3><p>Beacon Momentum is a separate public education property. A referral is a choice, not a data handoff.</p><a href="https://beaconmomentum.com">Visit Beacon Momentum</a></article><article class="card"><h3>Mutual respect</h3><p>Every reader is welcome. Disrespect, harassment, and exploitation have no place in any future community space.</p><a href="support.html#respect">Read the standard</a></article></div></div></section>
+    <section class="section section--mist" id="notes-by-email" aria-labelledby="notes-by-email-heading"><div class="shell section-grid"><div><div class="eyebrow">Stay in touch</div><h2 id="notes-by-email-heading">Occasional notes from Digital Grandpa.</h2><p class="muted">If a note like these is useful to you, leave your email and I will send occasional notes about new field notes, books, and songs. No spam, no pressure, and you can unsubscribe at any time.</p><p>In the meantime, you can <a href="founding-year.html">see the $99 founding-year package</a> (all seven books, offered through December 31, 2026) or <a href="books.html">browse the seven Porch Light books</a>.</p></div><div>
+      <form class="owned-checkout" id="dg-home-capture" data-capture-url="https://beaconmomentum.com/api/trpc/capture.submit?batch=1" novalidate>
+        <style>.dg-hp{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
+        <div class="dg-hp" aria-hidden="true"><label for="dg-capture-website">Website</label><input id="dg-capture-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <label for="dg-capture-first-name">First name <span class="muted">(optional)</span></label>
+        <input id="dg-capture-first-name" name="firstName" type="text" autocomplete="given-name" maxlength="80">
+        <label for="dg-capture-email">Email</label>
+        <input id="dg-capture-email" name="email" type="email" autocomplete="email" required maxlength="254" inputmode="email">
+        <button class="button" type="submit">Send me the notes</button>
+        <p role="status" aria-live="polite" class="checkout-status" data-capture-status></p>
+        <p class="muted" style="font-size:.86rem">Your email is recorded for this signup and a notice goes to the administrator. It is not a purchase. <a href="porch-light-policies.html#privacy">Privacy</a>.</p>
+      </form>
+      <script>
+      (function () {
+        var form = document.getElementById("dg-home-capture");
+        if (!form) return;
+        var statusEl = form.querySelector("[data-capture-status]");
+        var button = form.querySelector("[type=submit]");
+        function setStatus(msg, state) { statusEl.textContent = msg; if (state) statusEl.setAttribute("data-state", state); else statusEl.removeAttribute("data-state"); }
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          var data = new FormData(form);
+          var email = String(data.get("email") || "").trim();
+          var firstName = String(data.get("firstName") || "").trim();
+          var website = String(data.get("website") || "").trim();
+          if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setStatus("Please enter an email address.", "error"); return; }
+          var payload = { event: "newsletter_signup", placement: "digital_grandpa", email: email, consentVersion: "digital-grandpa-home-newsletter-v1" };
+          if (firstName) payload.firstName = firstName;
+          if (website) payload.website = website;
+          button.disabled = true;
+          setStatus("Sending…", "");
+          fetch(form.getAttribute("data-capture-url"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ "0": { json: payload } }) })
+            .then(function (response) {
+              return response.json().catch(function () { return null; }).then(function (body) {
+                var row = Array.isArray(body) ? body[0] : body;
+                if (!response.ok || !row || row.error || !(row.result && row.result.data && row.result.data.json && row.result.data.json.success)) throw new Error("capture failed");
+              });
+            })
+            .then(function () { form.reset(); button.disabled = false; setStatus("Thank you. Your email is recorded, and I will send occasional notes.", "success"); })
+            .catch(function () { button.disabled = false; setStatus("We could not record that request. Please try again in a few minutes, or write to support@beaconmomentum.com.", "error"); });
+        });
+      })();
+      </script>
+    </div></div></section>
   </main>
   <footer class="footer">
   <div class="footer__inner">
