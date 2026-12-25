@@ -1,0 +1,640 @@
+--- a/public/founding-year.html
++++ b/public/founding-year.html
+@@ -4,11 +4,11 @@
+   <meta charset="utf-8"/>
+   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+   <meta name="robots" content="index,follow"/>
+-  <meta name="description" content="The Porch Light Library digital bundle: a seven-book EPUB founding-year package with audiobook narrations. Offered November 30 through December 31, 2026 (11:59 PM Eastern). $99 digital only."/>
+-  <title>Porch Light Library digital bundle | founding-year package</title>
++  <meta name="description" content="The $99 Porch Light Library founding-year package closed December 31, 2026. The seven books remain available individually at the regular digital prices."/>
++  <title>Porch Light Library founding-year package closed | Digital Grandpa</title>
+   <link rel="canonical" href="https://digitalgrandpa.org/founding-year.html"/>
+-  <meta property="og:title" content="Porch Light Library digital bundle | founding-year package"/>
+-  <meta property="og:description" content="The Porch Light Library digital bundle and seven-book EPUB founding-year package, with audiobook narrations. Offered November 30 through December 31, 2026. $99 digital only."/>
++  <meta property="og:title" content="Porch Light Library founding-year package closed | Digital Grandpa"/>
++  <meta property="og:description" content="The $99 Porch Light Library founding-year package closed December 31, 2026. The seven books remain available individually at the regular digital prices."/>
+   <meta property="og:type" content="product"/>
+   <meta property="og:url" content="https://digitalgrandpa.org/founding-year.html"/>
+   <meta property="og:site_name" content="Digital Grandpa"/>
+@@ -24,8 +24,8 @@
+   <script defer src="owned-checkout.js"></script>
+   <meta property="og:image" content="https://digitalgrandpa.org/images/digital-grandpa-social-preview.png" />
+   <meta name="twitter:card" content="summary_large_image"/>
+-  <meta name="twitter:title" content="Porch Light Library digital bundle | founding-year package"/>
+-  <meta name="twitter:description" content="The Porch Light Library digital bundle and seven-book EPUB founding-year package, with audiobook narrations. Offered November 30 through December 31, 2026. $99 digital only."/>
++  <meta name="twitter:title" content="Porch Light Library founding-year package closed | Digital Grandpa"/>
++  <meta name="twitter:description" content="The $99 Porch Light Library founding-year package closed December 31, 2026. The seven books remain available individually at the regular digital prices."/>
+   <meta name="twitter:image" content="https://digitalgrandpa.org/images/digital-grandpa-social-preview.png" />
+   <script type="application/ld+json">
+ {
+@@ -48,7 +48,7 @@
+       "@id": "https://digitalgrandpa.org/founding-year.html#package",
+       "name": "Porch Light Library founding-year package",
+       "url": "https://digitalgrandpa.org/founding-year.html",
+-      "description": "Digital only, one time: all seven Porch Light Library books as EPUBs and protected reader PDFs, the Volume 7 companions, the MP3 narrations for Volumes 1 through 6 in Bob's own voice as he records them, and The Light Kept Traveling EP as a free extra. Hard copies not included. Offered November 30 through December 31, 2026, 11:59 PM Eastern.",
++      "description": "The $99 founding-year package closed December 31, 2026, at 11:59 PM Eastern. The seven Porch Light Library books remain available individually at the regular digital prices.",
+       "brand": {
+         "@type": "Brand",
+         "name": "Digital Grandpa"
+@@ -57,7 +57,7 @@
+         "@type": "Offer",
+         "price": "99",
+         "priceCurrency": "USD",
+-        "availability": "https://schema.org/InStock",
++        "availability": "https://schema.org/Discontinued",
+         "validFrom": "2026-11-30",
+         "priceValidUntil": "2026-12-31",
+         "url": "https://digitalgrandpa.org/founding-year.html",
+@@ -121,7 +121,7 @@
+     <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> <a href="https://beaconmomentum.com/the-watch" rel="external">The Watch: Beacon Momentum's membership</a> (a separate purchase)</div>
+   </div>
+   <div class="window-bar">
+-    <div class="window-bar__inner">A thank-you for our founding year, offered November 30 through December 31, 2026 (11:59 PM Eastern). Then it closes. The music is included, with a release date of December 23, 2026, on Spotify and Apple Music.</div>
++    <div class="window-bar__inner">The founding-year thank-you closed December 31, 2026, at 11:59 PM Eastern. The seven books remain available individually. The music is on Spotify and Apple Music.</div>
+   </div>
+   <header class="site-header">
+     <nav class="nav" aria-label="Main navigation">
+@@ -150,9 +150,9 @@
+         <div>
+           <div class="eyebrow eyebrow--light">A thank you for our founding year</div>
+           <h1 id="package-title">The Porch Light Library, offered with gratitude.</h1>
+-          <p class="lede">This founding-year thank-you is $99 for the digital library: all seven books as EPUBs, a protected reader PDF for each book, the companions that come with The Work You Still Carry, and the MP3 narrations for Volumes 1 through 6, in my own voice, as I record them, with the music as a free extra. It is a thank-you for our founding year, offered November 30 through December 31, 2026 (11:59 PM Eastern). Hard copies are not included. The music release date is December 23, 2026, on Spotify and Apple Music.</p>
++          <p class="lede">The $99 founding-year thank-you closed December 31, 2026, at 11:59 PM Eastern. The seven Porch Light Library books remain available individually at the regular digital prices. Hard copies are sold separately. The music is on Spotify and Apple Music.</p>
+           <div class="hero-actions">
+-            <a class="button button--light" href="#purchase">See the $99 package</a>
++            <a class="button button--light" href="books.html">See the seven books</a>
+           </div>
+           <p class="product-assurance">No countdown. No false scarcity. A plain start date, a plain end date, and a clear list of what is — and is not — in the package.</p>
+         </div>
+@@ -160,7 +160,7 @@
+           <div class="package-card__eyebrow">Digital only · one-time purchase</div>
+           <h2>Read. Listen. Keep the songs.</h2>
+           <p>All seven Porch Light Library books as EPUBs and as protected reader PDFs, the MP3 narrations for Volumes 1 through 6, in my own voice, added to your library as I record them, and Digital Grandpa’s EP as a free extra when the music is on Spotify and Apple Music.</p>
+-          <div class="package-price"><span>$99</span><small>USD · one time · digital only</small></div>
++          <div class="package-price"><span>Closed</span><small>December 31, 2026 · 11:59 PM Eastern</small></div>
+           <ul class="check-list">
+             <li>All seven books as EPUBs</li>
+             <li>A 6×9 protected reader PDF for each book, with a clickable table of contents, printable but not copyable or editable</li>
+@@ -169,7 +169,7 @@
+             <li>The Light Kept Traveling, included free, release date December 23, 2026, on Spotify and Apple Music</li>
+             <li>A link to your private library page, emailed right after payment</li>
+           </ul>
+-          <p class="package-card__note">Hard copies are sold separately at regular print prices. This package closes December 31, 2026.</p>
++          <p class="package-card__note">This package closed December 31, 2026. Individual books remain available at the regular digital prices.</p>
+         </aside>
+       </div>
+     </section>
+@@ -244,56 +244,14 @@
+       <div class="shell purchase-panel">
+         <div>
+           <div class="eyebrow">Founding-year thank-you</div>
+-          <h2 id="purchase-title">$99 for the digital library, through December 31.</h2>
+-          <p>Your purchase will include all seven books as EPUBs, a 6×9 protected reader PDF for each book (a clickable table of contents, printable but not copyable or editable), the Volume 7 companions (an accessible large-print PDF, a fillable reflections workbook, and printable Dignity and Choice cards), the MP3 narrations for Volumes 1 through 6, in my own voice, as I record them, and the music as a free extra. The PDF has no separate price. Thank you. Right after payment, we email you a link to your private library page. All seven EPUBs and protected reader PDFs are there, with the Volume 7 companions. The MP3 narrations for Volumes 1 through 6, in my own voice, are added to your library as I record them, and the music links are added on or after December 23.</p>
+-          <p>Payments are processed by Stripe on this site. Digital Grandpa does not receive or store card numbers, and does not hold your payment. Beacon Momentum does not hold your payment. Publisher: Beacon Momentum LLC, Sheridan, Wyoming. Pay-over-time options such as Klarna, where shown, are offered by those companies to buyers who qualify.</p>
++          <h2 id="purchase-title">The $99 founding-year package has closed.</h2>
++          <p>The founding-year package is closed. Buyers who already paid keep their private library page, with all seven EPUBs and protected reader PDFs, the Volume 7 companions, the MP3 narrations for Volumes 1 through 6 as they are recorded, and the music links. New readers can buy each book on its own page at the regular digital price.</p>
++          <p>Individual book checkout stays on digitalgrandpa.org. Payments are processed by Stripe. Digital Grandpa does not receive or store card numbers, and does not hold your payment. Publisher: Beacon Momentum LLC, Sheridan, Wyoming.</p>
+           <p>Purchase access is separate from optional Digital Grandpa updates. You can receive the files without agreeing to promotional messages.</p>
+         </div>
+         <div class="purchase-panel__action">
+-          <div class="purchase-panel__price">$99 <span>USD · one time · digital only</span></div>
+-          <form class="owned-checkout checkout-disabled" data-founding-checkout data-checkout-form data-checkout-api="https://digital-grandpa-checkout-live.beacon-momentum-ecosystem-account.workers.dev" data-checkout-offer="porch-light-founding-year-digital" data-checkout-amount="9900" aria-disabled="true" novalidate>
+-            <div data-checkout-contact>
+-              <label for="checkout-name">Your name</label>
+-              <input id="checkout-name" type="text" name="name" autocomplete="name" required maxlength="128" disabled>
+-              <label for="checkout-email">Email for your files</label>
+-              <input id="checkout-email" name="email" type="email" autocomplete="email" required maxlength="320" disabled>
+-              <label class="checkout-consent"><input name="policyAccepted" type="checkbox" required disabled> <span>I have read the <a href="porch-light-policies.html#reader-terms" target="_blank" rel="noopener">reader terms</a>, the <a href="porch-light-policies.html#founding-year">founding-year package addendum</a>, the <a href="porch-light-policies.html#refunds" target="_blank" rel="noopener">refund-review policy</a>, and the <a href="porch-light-policies.html#privacy" target="_blank" rel="noopener">privacy treatment</a>.</span></label>
+-            </div>
+-            <div data-checkout-payment hidden>
+-              <div class="checkout-secure-note">Card details go directly to Stripe’s secure payment form. Digital Grandpa does not receive or store your card number. Beacon Momentum does not hold your payment.</div>
+-              <div data-payment-element class="stripe-payment-element"></div>
+-            </div>
+-            <button class="button button--purchase" type="button" data-checkout-submit disabled>Continue to secure payment</button>
+-            <p role="status" aria-live="polite" class="checkout-status" data-checkout-status>This offer runs through December 31, 2026, at 11:59 PM Eastern Time.</p>
+-          </form>
+-          <script>
+-            (function () {
+-              var openAt = Date.parse("2026-11-30T05:00:00Z");
+-              function openCheckout() {
+-                document.querySelectorAll("[data-before-open]").forEach(function (node) { node.remove(); });
+-                var form = document.querySelector("[data-founding-checkout]");
+-                if (!form) return;
+-                form.classList.remove("checkout-disabled");
+-                form.removeAttribute("aria-disabled");
+-                form.querySelectorAll("input, button").forEach(function (field) {
+-                  field.disabled = false;
+-                  field.removeAttribute("disabled");
+-                });
+-                var button = form.querySelector("[data-checkout-submit]");
+-                if (button) {
+-                  button.type = "submit";
+-                  button.textContent = "Continue to secure payment";
+-                }
+-                var status = form.querySelector("[data-checkout-status]");
+-                if (status && /midnight Eastern/.test(status.textContent)) status.textContent = "";
+-              }
+-              function arm() {
+-                if (Date.now() >= openAt) openCheckout();
+-                else setTimeout(arm, Math.min(1000, Math.max(0, openAt - Date.now())));
+-              }
+-              arm();
+-            })();
+-          </script>
++          <div class="purchase-panel__price">Closed <span>regular digital prices remain</span></div>
++          <p>Checkout for this package is closed. <a href="books.html">Browse the seven Porch Light books</a> to buy a volume at the regular digital price. If you already bought the founding-year package, your library link still works.</p>
+           <p class="policy-links"><a href="porch-light-policies.html#refunds">Refund review</a> <span aria-hidden="true">·</span> <a href="porch-light-policies.html#privacy">Privacy</a> <span aria-hidden="true">·</span> <a href="support.html#reader-access">Reader access help</a></p>
+         </div>
+       </div>
+@@ -303,13 +261,13 @@
+       <div class="shell faq-grid">
+         <div><div class="eyebrow">Questions before you decide</div><h2>Clear answers, without the runaround.</h2></div>
+         <div class="faq-list">
+-          <details open><summary>Does the $99 package include hard copies?</summary><p>No. This is electronic delivery only: the seven EPUBs, a protected reader PDF for each book, the Volume 7 companions, the MP3 narrations for Volumes 1 through 6 as I record them, and the music. If you want a paperback, the paperbacks for Volumes 1, 2, 3, and 4 are available now on Amazon ($33.95 for <a href="https://www.amazon.com/dp/B0HVTBQX5Q" target="_blank" rel="noopener noreferrer">Storm Navigator’s Guide</a>, $27.95 for <a href="https://www.amazon.com/dp/B0HVNYJ367" target="_blank" rel="noopener noreferrer">Turn the Page</a>, $27.95 for <a href="https://www.amazon.com/dp/B0HWZWDC5D" target="_blank" rel="noopener noreferrer">It’s the Little Things</a>, and $27.95 for <a href="https://www.amazon.com/dp/B0HX1GDK7Z" target="_blank" rel="noopener noreferrer">Decisive Action</a>). Volumes 5 and 6 are $27.95 a volume when print is offered, and the print sets are $165 for the Volumes 1–6 print set, or $189 for a seven-book print set. Volume 7 has no print edition yet.</p></details>
++          <details open><summary>Did the $99 package include hard copies?</summary><p>No. This is electronic delivery only: the seven EPUBs, a protected reader PDF for each book, the Volume 7 companions, the MP3 narrations for Volumes 1 through 6 as I record them, and the music. If you want a paperback, the paperbacks for Volumes 1, 2, 3, and 4 are available now on Amazon ($33.95 for <a href="https://www.amazon.com/dp/B0HVTBQX5Q" target="_blank" rel="noopener noreferrer">Storm Navigator’s Guide</a>, $27.95 for <a href="https://www.amazon.com/dp/B0HVNYJ367" target="_blank" rel="noopener noreferrer">Turn the Page</a>, $27.95 for <a href="https://www.amazon.com/dp/B0HWZWDC5D" target="_blank" rel="noopener noreferrer">It’s the Little Things</a>, and $27.95 for <a href="https://www.amazon.com/dp/B0HX1GDK7Z" target="_blank" rel="noopener noreferrer">Decisive Action</a>). Volumes 5 and 6 are $27.95 a volume when print is offered, and the print sets are $165 for the Volumes 1–6 print set, or $189 for a seven-book print set. Volume 7 has no print edition yet.</p></details>
+           <details><summary>What is the protected reader PDF?</summary><p>Each of the seven books includes a 6×9 protected reader PDF with a clickable table of contents. You can print it. You cannot copy or edit the text. It has no separate price. Like the EPUBs, it is on your private library page, which we email you right after payment.</p></details>
+-          <details><summary>When is this offered?</summary><p>It is a thank-you for our founding year, offered November 30 through December 31, 2026 (11:59 PM Eastern). Then it closes. There is no countdown clock on this page.</p></details>
+-          <details><summary>What about the music?</summary><p>The Light Kept Traveling — the EP and its three singles, Where the Light Finds You, The Light Kept Traveling, and Porch Light — is included as a free extra. Digital Grandpa is the artist; Bob Burr is the lyricist. Release date: December 23, 2026, on Spotify and Apple Music. You can <a href="https://distrokid.com/hyperfollow/digitalgrandpa/the-light-kept-traveling" target="_blank" rel="noopener">see the EP on DistroKid</a>. The audio and video files are also free for personal use on the <a href="the-light-kept-traveling.html">download page</a>. Buyers of this package receive the store links with their files.</p></details>
++          <details><summary>When is this offered?</summary><p>It was a thank-you for our founding year, offered November 30 through December 31, 2026 (11:59 PM Eastern). It is now closed.</p></details>
++          <details><summary>What about the music?</summary><p>The Light Kept Traveling — the EP and its three singles, Where the Light Finds You, The Light Kept Traveling, and Porch Light — is included as a free extra. Digital Grandpa is the artist; Bob Burr is the lyricist. Release date: December 23, 2026, on Spotify and Apple Music. You can <a href="https://distrokid.com/hyperfollow/digitalgrandpa/the-light-kept-traveling" target="_blank" rel="noopener">see the EP on DistroKid</a>. The audio and video files are also free for personal use on the <a href="the-light-kept-traveling.html">download page</a>. Buyers of this package received the store links with their files.</p></details>
+           <details><summary>Will I be added to a mailing list?</summary><p>No. Purchase access and transactional delivery are separate from optional Digital Grandpa updates. You can receive the files without agreeing to promotional messages.</p></details>
+           <details><summary>Does this include direct access to Bob?</summary><p>No. The package is self-guided. It does not include coaching, calls, one-to-one advice, a live cohort, or a guaranteed individual response time.</p></details>
+-          <details><summary>What if this package is not a good fit?</summary><p>You may request a human refund review within 14 days of purchase using the Digital Grandpa support route. See the full <a href="porch-light-policies.html#refunds">refund-review policy</a> before payment.</p></details>
++          <details><summary>What if this package is not a good fit?</summary><p>Buyers who already paid may still request a human refund review under the <a href="porch-light-policies.html#refunds">refund-review policy</a>.</p></details>
+         </div>
+       </div>
+     </section>
+@@ -321,9 +279,9 @@
+           <h2>A thank-you for the year we have been building, and a song for the road ahead.</h2>
+         </div>
+         <div>
+-          <p>These books and these songs were made to be kept, read, heard, and passed along. This founding-year package is a way to take the digital library home, and the music, with a release date of December 23, 2026, on Spotify and Apple Music.</p>
+-          <p>It is offered through December 31, 2026. Then it closes, and the regular prices remain.</p>
+-          <div class="hero-actions"><a class="button button--light" href="#purchase">Return to the $99 package</a></div>
++          <p>These books and these songs were made to be kept, read, heard, and passed along. The founding-year package was a way to take the digital library home. The seven books remain available individually.</p>
++          <p>The founding-year package closed December 31, 2026. The regular prices remain.</p>
++          <div class="hero-actions"><a class="button button--light" href="books.html">See the seven books</a></div>
+         </div>
+       </div>
+     </section>
+--- a/public/index.html
++++ b/public/index.html
+@@ -275,7 +275,7 @@
+       "@id": "https://digitalgrandpa.org/founding-year.html#package",
+       "name": "Porch Light Library founding-year package",
+       "url": "https://digitalgrandpa.org/founding-year.html",
+-      "description": "Digital only, one time: all seven Porch Light Library books as EPUBs and protected reader PDFs, the Volume 7 companions, the MP3 narrations for Volumes 1 through 6 in Bob's own voice as he records them, and The Light Kept Traveling EP as a free extra. Hard copies not included. Offered November 30 through December 31, 2026, 11:59 PM Eastern.",
++      "description": "The $99 founding-year package closed December 31, 2026, at 11:59 PM Eastern. The seven Porch Light Library books remain available individually at the regular digital prices.",
+       "brand": {
+         "@type": "Brand",
+         "name": "Digital Grandpa"
+@@ -284,7 +284,7 @@
+         "@type": "Offer",
+         "price": "99",
+         "priceCurrency": "USD",
+-        "availability": "https://schema.org/InStock",
++        "availability": "https://schema.org/Discontinued",
+         "validFrom": "2026-11-30",
+         "priceValidUntil": "2026-12-31",
+         "url": "https://digitalgrandpa.org/founding-year.html",
+@@ -383,13 +383,13 @@
+   </nav>
+ </header>
+   <main id="main">
+-    <section class="porch-light-announcement" id="founding-year" aria-label="Founding-year thank-you package"><div class="shell porch-light-announcement__inner"><div><strong>A thank-you for our founding year, offered November 30 through December 31, 2026 (11:59 PM Eastern).</strong> The digital Porch Light Library is $99. All seven books as EPUBs, a 6×9 protected reader PDF for each book (clickable table of contents, printable but not copyable or editable), the Volume 7 companions (large-print PDF, fillable reflections workbook, printable Dignity and Choice cards), and the MP3 narrations for Volumes 1 through 6, in Bob’s own voice as he records them, with the music as a free extra. The PDF has no separate price. The music release date is December 23, 2026, on Spotify and Apple Music. Hard copies are sold separately. Checkout is on the package page.</div><a href="founding-year.html">See the $99 package</a></div></section>
++    <section class="porch-light-announcement" id="founding-year" aria-label="Founding-year package closed"><div class="shell porch-light-announcement__inner"><div><strong>The $99 founding-year package closed December 31, 2026, at 11:59 PM Eastern.</strong> The seven Porch Light Library books remain available individually at the regular digital prices. Hard copies are sold separately.</div><a href="books.html">See the seven books</a></div></section>
+     <div class="shell hero">
+       <div>
+         <div class="eyebrow">A public legacy desk</div>
+         <h1>Wisdom is not a product. It is a responsibility.</h1>
+         <p class="lede">Digital Grandpa is where Bob Burr shares field notes, consented stories, and practical orientation for the seasons when a person needs steadiness more than noise.</p>
+-        <div class="hero-actions"><a class="button" href="founding-year.html">See the $99 package</a><a class="button button--quiet" href="the-light-kept-traveling.html">Free EP download</a><a class="button button--quiet" href="field-notes.html">Read the Field Notes</a><a class="button button--quiet" href="about.html">About this work</a></div>
++        <div class="hero-actions"><a class="button" href="books.html">See the seven books</a><a class="button button--quiet" href="the-light-kept-traveling.html">Free EP download</a><a class="button button--quiet" href="field-notes.html">Read the Field Notes</a><a class="button button--quiet" href="about.html">About this work</a></div>
+       </div>
+       <figure class="portrait-frame"><img src="bob-profile-photo.webp" alt="Bob Burr, writing as Digital Grandpa"><figcaption class="portrait-caption">A place to pause, reflect, and choose the next honest step.</figcaption></figure>
+     </div>
+@@ -400,7 +400,7 @@
+     <section class="section section--mist"><div class="shell section-grid"><div><div class="eyebrow">Begin here</div><h2>Field notes for rebuilding seasons.</h2><p class="muted">Short, readable reflections for people carrying questions that do not fit in a slogan.</p><a class="button button--quiet" href="field-notes.html">Open Field Notes</a></div><div class="note-list"><a class="note" href="field-notes.html#starting-again"><small>Founder reflection</small><h3>Starting Again Without Pretending Nothing Happened</h3><p>Rebuilding does not require erasing the road behind you.</p></a><a class="note" href="field-notes.html#story-consent"><small>Editorial practice</small><h3>Your Story Is Not Public Property</h3><p>Why consent, context, and a removal path come before sharing.</p></a><a class="note" href="field-notes.html#steady-work"><small>Founder reflection</small><h3>What Steady Work Looks Like When Nobody Is Applauding</h3><p>Small honest actions are still actions that count.</p></a></div></div></section>
+     <section class="section"><div class="shell"><div class="section-grid"><div><div class="eyebrow">A protected archive</div><h2>Stories will grow only by consent.</h2></div><div><p class="lede">The Digital Grandpa archive is being built slowly and carefully. Phase one invites readers to understand the approach; it does not collect stories, health information, crisis details, or sensitive history through this site.</p><p><a href="stories.html">Read how stories, attribution, review, and removal will work.</a></p></div></div></div></section>
+     <section class="section section--paper"><div class="shell"><div class="card-grid"><article class="card"><h3>Resources without a runaround</h3><p>Public starting points are labeled clearly. Digital Grandpa does not provide emergency, clinical, legal, or financial services.</p><a href="resources.html">Open resources</a></article><article class="card"><h3>A separate relationship with Beacon</h3><p>Beacon Momentum is a separate public education property. A referral is a choice, not a data handoff.</p><a href="https://beaconmomentum.com">Visit Beacon Momentum</a></article><article class="card"><h3>Mutual respect</h3><p>Every reader is welcome. Disrespect, harassment, and exploitation have no place in any future community space.</p><a href="support.html#respect">Read the standard</a></article></div></div></section>
+-    <section class="section section--mist" id="notes-by-email" aria-labelledby="notes-by-email-heading"><div class="shell section-grid"><div><div class="eyebrow">Stay in touch</div><h2 id="notes-by-email-heading">Occasional notes from Digital Grandpa.</h2><p class="muted">If a note like these is useful to you, leave your email and I will send occasional notes about new field notes, books, and songs. No spam, no pressure, and you can unsubscribe at any time.</p><p>In the meantime, you can <a href="founding-year.html">see the $99 founding-year package</a> (all seven books, offered through December 31, 2026) or <a href="books.html">browse the seven Porch Light books</a>.</p></div><div>
++    <section class="section section--mist" id="notes-by-email" aria-labelledby="notes-by-email-heading"><div class="shell section-grid"><div><div class="eyebrow">Stay in touch</div><h2 id="notes-by-email-heading">Occasional notes from Digital Grandpa.</h2><p class="muted">If a note like these is useful to you, leave your email and I will send occasional notes about new field notes, books, and songs. No spam, no pressure, and you can unsubscribe at any time.</p><p>In the meantime, you can <a href="books.html">browse the seven Porch Light books</a>. The $99 founding-year package closed December 31, 2026.</p></div><div>
+       <form class="owned-checkout" id="dg-home-capture" data-capture-url="https://beaconmomentum.com/api/trpc/capture.submit?batch=1" novalidate>
+         <style>.dg-hp{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
+         <div class="dg-hp" aria-hidden="true"><label for="dg-capture-website">Website</label><input id="dg-capture-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+--- a/public/books.html
++++ b/public/books.html
+@@ -4,11 +4,11 @@
+   <meta charset="utf-8"/>
+   <meta name="viewport" content="width=device-width, initial-scale=1"/>
+   <meta name="robots" content="index,follow"/>
+-  <meta name="description" content="Porch Light Library seven books by Digital Grandpa: a book series for starting over. Digital-only prices, paperback prices for Volumes 1–4 on Amazon, the $99 founding-year package through December 31, 2026, and the print sets."/>
++  <meta name="description" content="Porch Light Library seven books by Digital Grandpa: a book series for starting over. Digital-only prices, paperback prices for Volumes 1–4 on Amazon, and the print sets. The $99 founding-year package closed December 31, 2026."/>
+   <title>Porch Light Library seven books | Digital Grandpa</title>
+   <link rel="canonical" href="https://digitalgrandpa.org/books.html"/>
+   <meta property="og:title" content="Porch Light Library seven books | Digital Grandpa"/>
+-  <meta property="og:description" content="Porch Light Library seven books by Digital Grandpa: a book series for starting over. Digital-only prices, paperback prices for Volumes 1–4 on Amazon, the $99 founding-year package through December 31, 2026, and the print sets."/>
++  <meta property="og:description" content="Porch Light Library seven books by Digital Grandpa: a book series for starting over. Digital-only prices, paperback prices for Volumes 1–4 on Amazon, and the print sets. The $99 founding-year package closed December 31, 2026."/>
+   <meta property="og:type" content="website"/>
+   <meta property="og:url" content="https://digitalgrandpa.org/books.html"/>
+   <meta property="og:site_name" content="Digital Grandpa"/>
+@@ -23,7 +23,7 @@
+   <meta property="og:image" content="https://digitalgrandpa.org/images/digital-grandpa-social-preview.png" />
+   <meta name="twitter:card" content="summary_large_image"/>
+   <meta name="twitter:title" content="Porch Light Library seven books | Digital Grandpa"/>
+-  <meta name="twitter:description" content="Porch Light Library seven books by Digital Grandpa: a book series for starting over. Digital-only prices, paperback prices for Volumes 1–4 on Amazon, the $99 founding-year package through December 31, 2026, and the print sets."/>
++  <meta name="twitter:description" content="Porch Light Library seven books by Digital Grandpa: a book series for starting over. Digital-only prices, paperback prices for Volumes 1–4 on Amazon, and the print sets. The $99 founding-year package closed December 31, 2026."/>
+   <meta name="twitter:image" content="https://digitalgrandpa.org/images/digital-grandpa-social-preview.png" />
+   <script type="application/ld+json">
+ {
+@@ -80,7 +80,7 @@
+       "@id": "https://digitalgrandpa.org/books.html#webpage",
+       "url": "https://digitalgrandpa.org/books.html",
+       "name": "Porch Light Library seven books | Digital Grandpa",
+-      "description": "Porch Light Library seven books by Digital Grandpa: a book series for starting over. Digital-only prices, paperback prices for Volumes 1–4 on Amazon, the $99 founding-year package through December 31, 2026, and the print sets.",
++      "description": "Porch Light Library seven books by Digital Grandpa: a book series for starting over. Digital-only prices, paperback prices for Volumes 1–4 on Amazon, and the print sets. The $99 founding-year package closed December 31, 2026.",
+       "mainEntity": {
+         "@id": "https://digitalgrandpa.org/books.html#series"
+       },
+@@ -93,7 +93,7 @@
+ <body>
+   <a class="skip" href="#main">Skip to main content</a>
+   <div class="family-bar">
+-    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> <a href="founding-year.html">The $99 founding-year package</a></div>
++    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> <a href="founding-year.html">Founding-year package closed</a></div>
+   </div>
+   <header class="site-header">
+     <nav class="nav" aria-label="Main navigation">
+@@ -120,10 +120,10 @@
+       <div class="shell">
+         <div class="eyebrow eyebrow--light">The Porch Light Library</div>
+         <h1 id="library-title">Seven books, each on its own page.</h1>
+-        <p class="lede">A matched illustrated library for people meeting change with dignity, experience, and the next honest step. Pick one book, or take all seven together in the $99 founding-year package, through December 31, 2026 (11:59 PM Eastern).</p>
++        <p class="lede">A matched illustrated library for people meeting change with dignity, experience, and the next honest step. Pick one book. The $99 founding-year package closed December 31, 2026.</p>
+         <div class="hero-actions">
+           <a class="button button--light" href="#library">See the seven books</a>
+-          <a class="button button--quiet" href="founding-year.html">The $99 founding-year package</a>
++          <a class="button button--quiet" href="founding-year.html">Founding-year package closed</a>
+         </div>
+       </div>
+     </section>
+@@ -233,10 +233,10 @@
+       <div class="shell closing-invitation">
+         <div>
+           <div class="eyebrow">All seven, digital</div>
+-          <h2 id="founding-title">The $99 founding-year package.</h2>
+-          <p>All seven books as EPUBs and protected reader PDFs, the Volume 7 companions, the MP3 narrations for Volumes 1 through 6 in my own voice, and the music as a free extra. Through December 31, 2026 (11:59 PM Eastern). Then it closes. Hard copies are not included.</p>
++          <h2 id="founding-title">The founding-year package has closed.</h2>
++          <p>The $99 founding-year package closed December 31, 2026, at 11:59 PM Eastern. Each book remains available on its own page at the regular digital price. Hard copies are sold separately.</p>
+         </div>
+-        <a class="button" href="founding-year.html">See the $99 package</a>
++        <a class="button" href="books.html#library">See the seven books</a>
+       </div>
+     </section>
+ 
+--- a/public/field-notes.html
++++ b/public/field-notes.html
+@@ -147,7 +147,7 @@
+       <section class="prose section" id="story-consent"><div class="eyebrow">Editorial practice</div><h2>Your Story Is Not Public Property</h2><p>A story can be meaningful without becoming content. Digital Grandpa will only publish a contributor story after explicit permission, a review of the final form, and a clear way to request removal later. No story is used for marketing by default.</p></section>
+       <section class="prose section" id="steady-work"><div class="eyebrow">Founder reflection</div><h2>What Steady Work Looks Like When Nobody Is Applauding</h2><p>Some of the work that changes a life has no audience. It happens in the calendar, in the apology, in the decision not to return harm for harm, and in the willingness to do tomorrow’s ordinary task with care. A life can become more trustworthy one quiet choice at a time.</p></section>
+       <div class="notice">These notes offer perspective and public-resource orientation. They are not individualized clinical, legal, financial, or emergency advice.</div>
+-      <section class="section dg-notes-next" id="keep-reading" aria-labelledby="keep-reading-heading"><div class="eyebrow">Keep reading</div><h2 id="keep-reading-heading">If these notes helped, the books go further.</h2><p>The seven Porch Light books carry these reflections into longer, steadier reading. <a href="books.html">Browse the seven Porch Light books</a>, or <a href="founding-year.html">see the $99 founding-year package</a> with all seven books, offered through December 31, 2026.</p><p><a class="button button--quiet" href="books.html">The Porch Light Library</a> <a class="button" href="founding-year.html">See the $99 package</a></p></section>
++      <section class="section dg-notes-next" id="keep-reading" aria-labelledby="keep-reading-heading"><div class="eyebrow">Keep reading</div><h2 id="keep-reading-heading">If these notes helped, the books go further.</h2><p>The seven Porch Light books carry these reflections into longer, steadier reading. <a href="books.html">Browse the seven Porch Light books</a>, The $99 founding-year package closed December 31, 2026.</p><p><a class="button button--quiet" href="books.html">The Porch Light Library</a> <a class="button" href="books.html">See the seven books</a></p></section>
+     </main>
+     <footer class="footer">
+   <div class="footer__inner">
+--- a/public/resources.html
++++ b/public/resources.html
+@@ -1,4 +1,4 @@
+-<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="Digital Grandpa legacy and reflection resources, including qualified public starting points and the Porch Light Library founding-year package." name="description"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/><link href="dg-foundation.css" rel="stylesheet"/><script defer="" src="dg-foundation.js"></script><title>Legacy and reflection resources | Digital Grandpa</title><link href="https://digitalgrandpa.org/resources.html" rel="canonical"/><link href="/favicon.svg" rel="icon" sizes="any" type="image/svg+xml"/><link href="/favicon-48.png" rel="icon" sizes="48x48" type="image/png"/><link href="/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="/favicon-16.png" rel="icon" sizes="16x16" type="image/png"/><link href="/favicon.ico" rel="shortcut icon"/><link href="/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/><link href="/manifest.json" rel="manifest"/><meta content="#172b3a" name="theme-color"/><meta content="Legacy and reflection resources | Digital Grandpa" property="og:title"/><meta content="Digital Grandpa legacy and reflection resources, including qualified public starting points and the Porch Light Library founding-year package." property="og:description"/><meta content="website" property="og:type"/><meta content="https://digitalgrandpa.org/resources.html" property="og:url"/><meta content="Digital Grandpa" property="og:site_name"/><meta content="https://digitalgrandpa.org/images/digital-grandpa-social-preview.png" property="og:image"/><meta content="https://digitalgrandpa.org/images/digital-grandpa-social-preview.png" property="og:image:secure_url"/><meta content="image/png" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="A bearded grandfather walking with a lit hurricane lamp inside a parchment medallion." property="og:image:alt"/><meta content="summary_large_image" name="twitter:card"/><meta content="Legacy and reflection resources | Digital Grandpa" name="twitter:title"/><meta content="Digital Grandpa legacy and reflection resources, including qualified public starting points and the Porch Light Library founding-year package." name="twitter:description"/><meta content="https://digitalgrandpa.org/images/digital-grandpa-social-preview.png" name="twitter:image"/><meta content="A bearded grandfather walking with a lit hurricane lamp inside a parchment medallion." name="twitter:image:alt"/>
++<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="Digital Grandpa legacy and reflection resources, including qualified public starting points and the seven Porch Light Library books." name="description"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/><link href="dg-foundation.css" rel="stylesheet"/><script defer="" src="dg-foundation.js"></script><title>Legacy and reflection resources | Digital Grandpa</title><link href="https://digitalgrandpa.org/resources.html" rel="canonical"/><link href="/favicon.svg" rel="icon" sizes="any" type="image/svg+xml"/><link href="/favicon-48.png" rel="icon" sizes="48x48" type="image/png"/><link href="/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="/favicon-16.png" rel="icon" sizes="16x16" type="image/png"/><link href="/favicon.ico" rel="shortcut icon"/><link href="/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/><link href="/manifest.json" rel="manifest"/><meta content="#172b3a" name="theme-color"/><meta content="Legacy and reflection resources | Digital Grandpa" property="og:title"/><meta content="Digital Grandpa legacy and reflection resources, including qualified public starting points and the seven Porch Light Library books." property="og:description"/><meta content="website" property="og:type"/><meta content="https://digitalgrandpa.org/resources.html" property="og:url"/><meta content="Digital Grandpa" property="og:site_name"/><meta content="https://digitalgrandpa.org/images/digital-grandpa-social-preview.png" property="og:image"/><meta content="https://digitalgrandpa.org/images/digital-grandpa-social-preview.png" property="og:image:secure_url"/><meta content="image/png" property="og:image:type"/><meta content="1200" property="og:image:width"/><meta content="630" property="og:image:height"/><meta content="A bearded grandfather walking with a lit hurricane lamp inside a parchment medallion." property="og:image:alt"/><meta content="summary_large_image" name="twitter:card"/><meta content="Legacy and reflection resources | Digital Grandpa" name="twitter:title"/><meta content="Digital Grandpa legacy and reflection resources, including qualified public starting points and the seven Porch Light Library books." name="twitter:description"/><meta content="https://digitalgrandpa.org/images/digital-grandpa-social-preview.png" name="twitter:image"/><meta content="A bearded grandfather walking with a lit hurricane lamp inside a parchment medallion." name="twitter:image:alt"/>
+   <script type="application/ld+json">
+ {
+   "@context": "https://schema.org",
+@@ -51,7 +51,7 @@
+       <a class="nav-beacon" href="https://beaconmomentum.com" rel="external">Beacon Momentum</a>
+     </div>
+   </nav>
+-</header><main id="main" class="shell"><section class="page-hero"><div class="eyebrow">A clear door</div><h1>Resources without a runaround.</h1><p class="lede">When a person needs more than a field note, a clear qualified resource is better than a vague promise.</p></section><div class="notice"><strong>If you are in immediate danger or considering self-harm, call or text 988 in the United States, call 911, or contact local emergency services.</strong> Digital Grandpa does not provide crisis intervention or emergency support.</div><section class="section"><div class="resource-grid"><article class="resource"><h3>988 Suicide &amp; Crisis Lifeline</h3><p>Call, text, or chat with trained crisis counselors in the United States.</p><a href="https://988lifeline.org/" rel="external">Visit 988 Lifeline</a></article><article class="resource"><h3>211</h3><p>Find local community resources for housing, food, health, employment, and other practical needs.</p><a href="https://www.211.org/" rel="external">Visit 211</a></article><article class="resource"><h3>Veterans Crisis Line</h3><p>Veterans, service members, National Guard and Reserve members, and those who support them can connect through 988, then press 1.</p><a href="https://www.veteranscrisisline.net/" rel="external">Visit Veterans Crisis Line</a></article></div></section><section class="section section--paper"><div class="shell"><div class="eyebrow">Digital Grandpa · founding-year package</div><article class="resource"><h2>The Porch Light Library, seven books</h2><p class="lede">A thank-you for our founding year: the digital Porch Light Library, including The Work You Still Carry as Volume 7.</p><p>The one-time $99 USD package, offered through December 31, 2026 (11:59 PM Eastern), includes all seven books as EPUBs and protected reader PDFs, the Volume 7 large-print PDF, fillable reflections workbook and printable Dignity and Choice cards, and the MP3 narrations for Volumes 1 through 6 as they are recorded. Volume 7 is also offered on its own: digital only for $29.95, and everything together, with the paperback, for $49, coming soon.</p><a class="button" href="founding-year.html">See the $99 package</a> <a class="button button--quiet" href="volume-7.html">Volume 7 on its own, $29.95 digital</a></article></div></section><section class="prose section section--paper"><h2>How Digital Grandpa will use this page</h2><p>Future resources will be labeled as a public source, a founder-created orientation note, or a separately identified Beacon referral. A referral never means that Digital Grandpa has sent your data or that another service has accepted responsibility for your situation.</p></section></main><footer class="footer">
++</header><main id="main" class="shell"><section class="page-hero"><div class="eyebrow">A clear door</div><h1>Resources without a runaround.</h1><p class="lede">When a person needs more than a field note, a clear qualified resource is better than a vague promise.</p></section><div class="notice"><strong>If you are in immediate danger or considering self-harm, call or text 988 in the United States, call 911, or contact local emergency services.</strong> Digital Grandpa does not provide crisis intervention or emergency support.</div><section class="section"><div class="resource-grid"><article class="resource"><h3>988 Suicide &amp; Crisis Lifeline</h3><p>Call, text, or chat with trained crisis counselors in the United States.</p><a href="https://988lifeline.org/" rel="external">Visit 988 Lifeline</a></article><article class="resource"><h3>211</h3><p>Find local community resources for housing, food, health, employment, and other practical needs.</p><a href="https://www.211.org/" rel="external">Visit 211</a></article><article class="resource"><h3>Veterans Crisis Line</h3><p>Veterans, service members, National Guard and Reserve members, and those who support them can connect through 988, then press 1.</p><a href="https://www.veteranscrisisline.net/" rel="external">Visit Veterans Crisis Line</a></article></div></section><section class="section section--paper"><div class="shell"><div class="eyebrow">Digital Grandpa · Porch Light Library</div><article class="resource"><h2>The Porch Light Library, seven books</h2><p class="lede">The seven books, including The Work You Still Carry as Volume 7, remain available individually.</p><p>The $99 founding-year package closed December 31, 2026, at 11:59 PM Eastern. Each volume is sold on its own page at the regular digital price. Volume 7 is digital only for $29.95, and everything together, with the paperback, for $49, coming soon.</p><a class="button" href="books.html">See the seven books</a> <a class="button button--quiet" href="volume-7.html">Volume 7 on its own, $29.95 digital</a></article></div></section><section class="prose section section--paper"><h2>How Digital Grandpa will use this page</h2><p>Future resources will be labeled as a public source, a founder-created orientation note, or a separately identified Beacon referral. A referral never means that Digital Grandpa has sent your data or that another service has accepted responsibility for your situation.</p></section></main><footer class="footer">
+   <div class="footer__inner">
+     <div class="footer__identity">
+       <a class="footer__brand" href="index.html" aria-label="Digital Grandpa home">
+--- a/public/porch-light-policies.html
++++ b/public/porch-light-policies.html
+@@ -73,7 +73,7 @@
+   <main id="main" class="shell">
+     <section class="page-hero"><div class="eyebrow">Digital Grandpa</div><h1>Reader policies in plain language.</h1><p class="lede">These terms explain the product, payment, access, privacy, support, and refund-review route before purchase.</p><p class="updated-note">Last updated: December 6, 2026</p></section>
+     <section class="prose section section--paper" id="reader-terms">
+-      <h2>What this package is</h2><p>The Porch Light Library founding-year package is a $99 USD one-time, self-guided digital package of seven books, offered through December 31, 2026 (11:59 PM Eastern). It includes each book as an EPUB and a protected reader PDF, and for Volume 7, <em>The Work You Still Carry</em>, an accessible large-print PDF, a fillable reflections workbook, and printable Digital Dignity and Choice cards, all on a private library page. Narrations for Volumes 1 through 6 are added to the page as they are recorded. Volume 7 is also offered on its own: digital only for $29.95, and everything together, with the paperback, for $49, coming soon (<a href="volume-7.html">the Volume 7 page</a>); a founding-year buyer already has it. The package addendum below has the full terms.</p><p>It is offered for individual self-guided use. It is not a technology course, business opportunity, certification, live cohort, personal coaching program, or individualized advice service.</p>
++      <h2>What this package is</h2><p>The Porch Light Library founding-year package was a $99 USD one-time, self-guided digital package of seven books, offered through December 31, 2026 (11:59 PM Eastern). That offer is now closed. Buyers who already paid keep access to their library. It includes each book as an EPUB and a protected reader PDF, and for Volume 7, <em>The Work You Still Carry</em>, an accessible large-print PDF, a fillable reflections workbook, and printable Digital Dignity and Choice cards, all on a private library page. Narrations for Volumes 1 through 6 are added to the page as they are recorded. Volume 7 is also offered on its own: digital only for $29.95, and everything together, with the paperback, for $49, coming soon (<a href="volume-7.html">the Volume 7 page</a>); a founding-year buyer already has it. The package addendum below has the full terms.</p><p>It is offered for individual self-guided use. It is not a technology course, business opportunity, certification, live cohort, personal coaching program, or individualized advice service.</p>
+       <h2>What this package is not</h2><p>Digital Grandpa does not provide emergency, clinical, legal, financial, tax, medical, benefit, security, housing, employment, or crisis support. The content is educational and reflective. It does not promise a particular personal, financial, business, work, or health outcome.</p>
+       <h2>Individual-use license</h2><p>Your purchase grants you a personal, non-transferable license to use the included materials for your own self-guided reading and listening. You may not resell, repost, redistribute, share access credentials, publish, or make commercial use of the files without written permission from Digital Grandpa.</p>
+     </section>
+@@ -86,7 +86,7 @@
+ 
+     <section id="founding-year">
+       <h2>Founding-year package addendum</h2>
+-      <p>This addendum covers the $99 founding-year thank-you package for The Porch Light Library. It is a thank-you for our founding year, offered November 30 through December 31, 2026 (11:59 PM Eastern), after which the offer closes.</p>
++      <p>This addendum covers the $99 founding-year thank-you package for The Porch Light Library. It was a thank-you for our founding year, offered November 30 through December 31, 2026 (11:59 PM Eastern). The offer is now closed. Buyers who already paid keep access to their library.</p>
+       <p>The package is digital only: all seven books as EPUBs, a protected reader PDF for each of the seven books, an accessible large-print PDF, a fillable reflections workbook and printable Digital Dignity and Choice cards for Volume 7 (The Work You Still Carry), and the MP3 narrations for Volumes 1 through 6, in Bob Burr’s own voice, delivered as he records them, with the music as a free extra. Each protected reader PDF is 6×9, with a clickable table of contents, printable but not copyable or editable. It has no separate price. Hard copies are not included. Print, when offered, is sold separately at the regular prices stated on the sales page ($27.95 per volume for Volumes 2 through 6, $33.95 for Storm Navigator’s Guide, $165 for the Volumes 1–6 print set, or $189 for a seven-book print set). Volume 7 has no print edition yet. Individual volumes are sold separately from the founding-year package. Volume 7 is also offered on its own: digital only for $29.95, and everything together, with the paperback, for $49, coming soon. See <a href="volume-7.html">the Volume 7 page</a>; founding-year buyers already have it.</p>
+       <p>The music is The Light Kept Traveling, by Digital Grandpa, with lyrics by Bob Burr, including the three singles Where the Light Finds You, The Light Kept Traveling, and Porch Light. Release date: December 23, 2026, on Spotify and Apple Music. Buyers receive the store links. The songs are a free extra and are not a paid music download in this package.</p>
+       <p>Checkout, when it is open, stays on digitalgrandpa.org. Payments are processed by Stripe. Digital Grandpa does not receive or store card numbers and does not hold customer payments. One contact record is kept per email address, tagged with what was purchased. If an authorization fails, the contact is still saved and tagged as a failed authorization, and no files are delivered.</p>
+--- a/public/static/llms.txt
++++ b/public/static/llms.txt
+@@ -8,7 +8,7 @@
+ 
+ ## Books and offers
+ 
+-- [Founding-year package](https://digitalgrandpa.org/founding-year.html): $99 USD, one time, digital only. Offered November 30 through December 31, 2026 (11:59 PM Eastern). Includes all seven Porch Light Library books as EPUBs, a 6x9 protected reader PDF for each book, the Volume 7 companions (large-print PDF, fillable reflections workbook, printable Dignity and Choice cards), the MP3 narrations for Volumes 1 through 6 in Bob's own voice as he records them, and The Light Kept Traveling EP as a free extra. Hard copies are not included. Paid on the page through Stripe; a link to a private library page is emailed after payment.
++- [Founding-year package](https://digitalgrandpa.org/founding-year.html): Closed December 31, 2026, at 11:59 PM Eastern. The $99 package is no longer for sale. Buyers who already paid keep access to their library. The seven books remain available individually at the regular digital prices.
+ - [The seven Porch Light books](https://digitalgrandpa.org/books.html): Each volume is available now as a digital-only purchase, paid on its own page through Stripe.
+ - [Volume 1, Storm Navigator's Guide](https://digitalgrandpa.org/volume-1.html): Digital only, $29.95.
+ - [Volume 2, Turn the Page](https://digitalgrandpa.org/volume-2.html): Digital only, $24.95.
+--- a/public/volume-1.html
++++ b/public/volume-1.html
+@@ -78,7 +78,7 @@
+ <body>
+   <a class="skip" href="#main">Skip to main content</a>
+   <div class="family-bar">
+-    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> <a href="founding-year.html">The $99 founding-year package</a></div>
++    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> <a href="books.html">The seven Porch Light books</a></div>
+   </div>
+   <header class="site-header">
+     <nav class="nav" aria-label="Main navigation">
+@@ -155,7 +155,7 @@
+                 <p role="status" aria-live="polite" class="checkout-status" data-checkout-status></p>
+               </form>
+               <p class="option-card__fine">Payments are processed by Stripe on this site. Digital Grandpa does not receive or store card numbers, and does not hold your payment. Beacon Momentum does not hold your payment. Publisher: Beacon Momentum LLC, Sheridan, Wyoming. Each file can be downloaded up to five times, so save a copy once it is on your device. Purchase access is separate from optional Digital Grandpa updates.</p>
+-              <p class="option-card__fine fy-volume-callout" data-fy-callout>Want more than this one book? Through December 31, 2026 (11:59 PM Eastern), the <a href="founding-year.html">$99 founding-year package</a> gives you all seven books digitally, with the narrations for Volumes 1 through 6 and the music, for less than buying them one at a time.</p>
++              <p class="option-card__fine">Want more than this one book? The $99 founding-year package closed December 31, 2026. Each remaining volume is sold on its own page. <a href="books.html">See the seven books</a>.</p>
+               <p class="policy-links"><a href="porch-light-policies.html#refunds">Refund review</a> <span aria-hidden="true">·</span> <a href="porch-light-policies.html#privacy">Privacy</a> <span aria-hidden="true">·</span> <a href="support.html#reader-access">Reader access help</a></p>
+             </div>
+           </article>
+@@ -197,9 +197,8 @@
+         </div>
+         <div class="callout">
+           <div class="eyebrow">The whole library</div>
+-          <h3>Through December 31, 2026 (11:59 PM Eastern), all seven books are $99.</h3>
+-          <p>The <a href="founding-year.html">$99 founding-year package</a> includes this book, with its EPUB, reader PDF, and narration, together with the other six books and the music. It is the better deal if you want more than one book. If you already bought it, this book is already in your library.</p>
+-          <p><a class="button" href="founding-year.html">See the $99 package</a></p>
++          <h3>The founding-year package has closed.</h3>
++          <p>The $99 founding-year package closed December 31, 2026. If you already bought it, this book is already in your library. Otherwise, each book is sold on its own page. <a href="books.html">See the seven books</a>.</p>
+         </div>
+       </div>
+     </section>
+@@ -212,7 +211,7 @@
+           <details><summary>Can I buy the digital-only option now?</summary><p>Yes. It is $29.95, one time. You pay on this page through Stripe, and a link to your private library page is emailed to you right after payment. If you already bought the <a href="founding-year.html">$99 founding-year package</a>, Volume 1 is already in your library.</p></details>
+           <details><summary>What is “everything together”?</summary><p>The paperback plus the EPUB, the reader PDF, and the narration, for $55.95. It is coming soon on this site. The paperback on its own is available now: <a href="https://www.amazon.com/dp/B0HVTBQX5Q" target="_blank" rel="noopener noreferrer">Paperback on Amazon · $33.95</a>.</p></details>
+           <details><summary>Can I buy just the paperback?</summary><p>Yes. The paperback alone is $33.95 on Amazon: <a href="https://www.amazon.com/dp/B0HVTBQX5Q" target="_blank" rel="noopener noreferrer">Paperback on Amazon · $33.95</a>. Print sets: Volumes 1–6 for $165, and all seven books for $189, when print is offered. See <a href="books.html#print">print prices</a>.</p></details>
+-          <details><summary>Is the $99 founding-year package a better deal?</summary><p>Through December 31, 2026 (11:59 PM Eastern), yes, if you want more than one book. It includes all seven books digitally, the narrations for Volumes 1 through 6, and the music. Hard copies are not included.</p></details>
++          <details><summary>Is the $99 founding-year package still available?</summary><p>No. It closed December 31, 2026, at 11:59 PM Eastern. Each book is sold on its own page at the regular digital price.</p></details>
+         </div>
+       </div>
+     </section>
+--- a/public/volume-2.html
++++ b/public/volume-2.html
+@@ -78,7 +78,7 @@
+ <body>
+   <a class="skip" href="#main">Skip to main content</a>
+   <div class="family-bar">
+-    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> <a href="founding-year.html">The $99 founding-year package</a></div>
++    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> <a href="books.html">The seven Porch Light books</a></div>
+   </div>
+   <header class="site-header">
+     <nav class="nav" aria-label="Main navigation">
+@@ -155,7 +155,7 @@
+                 <p role="status" aria-live="polite" class="checkout-status" data-checkout-status></p>
+               </form>
+               <p class="option-card__fine">Payments are processed by Stripe on this site. Digital Grandpa does not receive or store card numbers, and does not hold your payment. Beacon Momentum does not hold your payment. Publisher: Beacon Momentum LLC, Sheridan, Wyoming. Each file can be downloaded up to five times, so save a copy once it is on your device. Purchase access is separate from optional Digital Grandpa updates.</p>
+-              <p class="option-card__fine fy-volume-callout" data-fy-callout>Want more than this one book? Through December 31, 2026 (11:59 PM Eastern), the <a href="founding-year.html">$99 founding-year package</a> gives you all seven books digitally, with the narrations for Volumes 1 through 6 and the music, for less than buying them one at a time.</p>
++              <p class="option-card__fine">Want more than this one book? The $99 founding-year package closed December 31, 2026. Each remaining volume is sold on its own page. <a href="books.html">See the seven books</a>.</p>
+               <p class="policy-links"><a href="porch-light-policies.html#refunds">Refund review</a> <span aria-hidden="true">·</span> <a href="porch-light-policies.html#privacy">Privacy</a> <span aria-hidden="true">·</span> <a href="support.html#reader-access">Reader access help</a></p>
+             </div>
+           </article>
+@@ -198,9 +198,8 @@
+         </div>
+         <div class="callout">
+           <div class="eyebrow">The whole library</div>
+-          <h3>Through December 31, 2026 (11:59 PM Eastern), all seven books are $99.</h3>
+-          <p>The <a href="founding-year.html">$99 founding-year package</a> includes this book, with its EPUB, reader PDF, and narration, together with the other six books and the music. It is the better deal if you want more than one book. If you already bought it, this book is already in your library.</p>
+-          <p><a class="button" href="founding-year.html">See the $99 package</a></p>
++          <h3>The founding-year package has closed.</h3>
++          <p>The $99 founding-year package closed December 31, 2026. If you already bought it, this book is already in your library. Otherwise, each book is sold on its own page. <a href="books.html">See the seven books</a>.</p>
+         </div>
+       </div>
+     </section>
+@@ -213,7 +212,7 @@
+           <details><summary>Can I buy the digital-only option now?</summary><p>Yes. It is $24.95, one time. You pay on this page through Stripe, and a link to your private library page is emailed to you right after payment. If you already bought the <a href="founding-year.html">$99 founding-year package</a>, Volume 2 is already in your library.</p></details>
+           <details><summary>What is “everything together”?</summary><p>The paperback plus the EPUB, the reader PDF, and the narration, for $45.95. It is coming soon on this site. The paperback on its own is available now: <a href="https://www.amazon.com/dp/B0HVNYJ367" target="_blank" rel="noopener noreferrer">Paperback on Amazon · $27.95</a>.</p></details>
+           <details><summary>Can I buy just the paperback?</summary><p>Yes. The paperback alone is $27.95 on Amazon: <a href="https://www.amazon.com/dp/B0HVNYJ367" target="_blank" rel="noopener noreferrer">Paperback on Amazon · $27.95</a>. Print sets: Volumes 1–6 for $165, and all seven books for $189, when print is offered. See <a href="books.html#print">print prices</a>.</p></details>
+-          <details><summary>Is the $99 founding-year package a better deal?</summary><p>Through December 31, 2026 (11:59 PM Eastern), yes, if you want more than one book. It includes all seven books digitally, the narrations for Volumes 1 through 6, and the music. Hard copies are not included.</p></details>
++          <details><summary>Is the $99 founding-year package still available?</summary><p>No. It closed December 31, 2026, at 11:59 PM Eastern. Each book is sold on its own page at the regular digital price.</p></details>
+         </div>
+       </div>
+     </section>
+--- a/public/volume-3.html
++++ b/public/volume-3.html
+@@ -78,7 +78,7 @@
+ <body>
+   <a class="skip" href="#main">Skip to main content</a>
+   <div class="family-bar">
+-    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> <a href="founding-year.html">The $99 founding-year package</a></div>
++    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> <a href="books.html">The seven Porch Light books</a></div>
+   </div>
+   <header class="site-header">
+     <nav class="nav" aria-label="Main navigation">
+@@ -155,7 +155,7 @@
+                 <p role="status" aria-live="polite" class="checkout-status" data-checkout-status></p>
+               </form>
+               <p class="option-card__fine">Payments are processed by Stripe on this site. Digital Grandpa does not receive or store card numbers, and does not hold your payment. Beacon Momentum does not hold your payment. Publisher: Beacon Momentum LLC, Sheridan, Wyoming. Each file can be downloaded up to five times, so save a copy once it is on your device. Purchase access is separate from optional Digital Grandpa updates.</p>
+-              <p class="option-card__fine fy-volume-callout" data-fy-callout>Want more than this one book? Through December 31, 2026 (11:59 PM Eastern), the <a href="founding-year.html">$99 founding-year package</a> gives you all seven books digitally, with the narrations for Volumes 1 through 6 and the music, for less than buying them one at a time.</p>
++              <p class="option-card__fine">Want more than this one book? The $99 founding-year package closed December 31, 2026. Each remaining volume is sold on its own page. <a href="books.html">See the seven books</a>.</p>
+               <p class="policy-links"><a href="porch-light-policies.html#refunds">Refund review</a> <span aria-hidden="true">·</span> <a href="porch-light-policies.html#privacy">Privacy</a> <span aria-hidden="true">·</span> <a href="support.html#reader-access">Reader access help</a></p>
+             </div>
+           </article>
+@@ -198,9 +198,8 @@
+         </div>
+         <div class="callout">
+           <div class="eyebrow">The whole library</div>
+-          <h3>Through December 31, 2026 (11:59 PM Eastern), all seven books are $99.</h3>
+-          <p>The <a href="founding-year.html">$99 founding-year package</a> includes this book, with its EPUB, reader PDF, and narration, together with the other six books and the music. It is the better deal if you want more than one book. If you already bought it, this book is already in your library.</p>
+-          <p><a class="button" href="founding-year.html">See the $99 package</a></p>
++          <h3>The founding-year package has closed.</h3>
++          <p>The $99 founding-year package closed December 31, 2026. If you already bought it, this book is already in your library. Otherwise, each book is sold on its own page. <a href="books.html">See the seven books</a>.</p>
+         </div>
+       </div>
+     </section>
+@@ -213,7 +212,7 @@
+           <details><summary>Can I buy the digital-only option now?</summary><p>Yes. It is $24.95, one time. You pay on this page through Stripe, and a link to your private library page is emailed to you right after payment. If you already bought the <a href="founding-year.html">$99 founding-year package</a>, Volume 3 is already in your library.</p></details>
+           <details><summary>What is “everything together”?</summary><p>The paperback plus the EPUB, the reader PDF, and the narration, for $45.95. It is coming soon on this site. The paperback on its own is available now: <a href="https://www.amazon.com/dp/B0HWZWDC5D" target="_blank" rel="noopener noreferrer">Paperback on Amazon · $27.95</a>.</p></details>
+           <details><summary>Can I buy just the paperback?</summary><p>Yes. The paperback alone is $27.95 on Amazon: <a href="https://www.amazon.com/dp/B0HWZWDC5D" target="_blank" rel="noopener noreferrer">Paperback on Amazon · $27.95</a>. Print sets: Volumes 1–6 for $165, and all seven books for $189, when print is offered. See <a href="books.html#print">print prices</a>.</p></details>
+-          <details><summary>Is the $99 founding-year package a better deal?</summary><p>Through December 31, 2026 (11:59 PM Eastern), yes, if you want more than one book. It includes all seven books digitally, the narrations for Volumes 1 through 6, and the music. Hard copies are not included.</p></details>
++          <details><summary>Is the $99 founding-year package still available?</summary><p>No. It closed December 31, 2026, at 11:59 PM Eastern. Each book is sold on its own page at the regular digital price.</p></details>
+         </div>
+       </div>
+     </section>
+--- a/public/volume-4.html
++++ b/public/volume-4.html
+@@ -78,7 +78,7 @@
+ <body>
+   <a class="skip" href="#main">Skip to main content</a>
+   <div class="family-bar">
+-    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> <a href="founding-year.html">The $99 founding-year package</a></div>
++    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> <a href="books.html">The seven Porch Light books</a></div>
+   </div>
+   <header class="site-header">
+     <nav class="nav" aria-label="Main navigation">
+@@ -155,7 +155,7 @@
+                 <p role="status" aria-live="polite" class="checkout-status" data-checkout-status></p>
+               </form>
+               <p class="option-card__fine">Payments are processed by Stripe on this site. Digital Grandpa does not receive or store card numbers, and does not hold your payment. Beacon Momentum does not hold your payment. Publisher: Beacon Momentum LLC, Sheridan, Wyoming. Each file can be downloaded up to five times, so save a copy once it is on your device. Purchase access is separate from optional Digital Grandpa updates.</p>
+-              <p class="option-card__fine fy-volume-callout" data-fy-callout>Want more than this one book? Through December 31, 2026 (11:59 PM Eastern), the <a href="founding-year.html">$99 founding-year package</a> gives you all seven books digitally, with the narrations for Volumes 1 through 6 and the music, for less than buying them one at a time.</p>
++              <p class="option-card__fine">Want more than this one book? The $99 founding-year package closed December 31, 2026. Each remaining volume is sold on its own page. <a href="books.html">See the seven books</a>.</p>
+               <p class="policy-links"><a href="porch-light-policies.html#refunds">Refund review</a> <span aria-hidden="true">·</span> <a href="porch-light-policies.html#privacy">Privacy</a> <span aria-hidden="true">·</span> <a href="support.html#reader-access">Reader access help</a></p>
+             </div>
+           </article>
+@@ -198,9 +198,8 @@
+         </div>
+         <div class="callout">
+           <div class="eyebrow">The whole library</div>
+-          <h3>Through December 31, 2026 (11:59 PM Eastern), all seven books are $99.</h3>
+-          <p>The <a href="founding-year.html">$99 founding-year package</a> includes this book, with its EPUB, reader PDF, and narration, together with the other six books and the music. It is the better deal if you want more than one book. If you already bought it, this book is already in your library.</p>
+-          <p><a class="button" href="founding-year.html">See the $99 package</a></p>
++          <h3>The founding-year package has closed.</h3>
++          <p>The $99 founding-year package closed December 31, 2026. If you already bought it, this book is already in your library. Otherwise, each book is sold on its own page. <a href="books.html">See the seven books</a>.</p>
+         </div>
+       </div>
+     </section>
+@@ -213,7 +212,7 @@
+           <details><summary>Can I buy the digital-only option now?</summary><p>Yes. It is $24.95, one time. You pay on this page through Stripe, and a link to your private library page is emailed to you right after payment. If you already bought the <a href="founding-year.html">$99 founding-year package</a>, Volume 4 is already in your library.</p></details>
+           <details><summary>What is “everything together”?</summary><p>The paperback plus the EPUB, the reader PDF, and the narration, for $45.95. It is coming soon on this site. The paperback on its own is available now: <a href="https://www.amazon.com/dp/B0HX1GDK7Z" target="_blank" rel="noopener noreferrer">Paperback on Amazon · $27.95</a>.</p></details>
+           <details><summary>Can I buy just the paperback?</summary><p>Yes. The paperback alone is $27.95 on Amazon: <a href="https://www.amazon.com/dp/B0HX1GDK7Z" target="_blank" rel="noopener noreferrer">Paperback on Amazon · $27.95</a>. Print sets: Volumes 1–6 for $165, and all seven books for $189, when print is offered. See <a href="books.html#print">print prices</a>.</p></details>
+-          <details><summary>Is the $99 founding-year package a better deal?</summary><p>Through December 31, 2026 (11:59 PM Eastern), yes, if you want more than one book. It includes all seven books digitally, the narrations for Volumes 1 through 6, and the music. Hard copies are not included.</p></details>
++          <details><summary>Is the $99 founding-year package still available?</summary><p>No. It closed December 31, 2026, at 11:59 PM Eastern. Each book is sold on its own page at the regular digital price.</p></details>
+         </div>
+       </div>
+     </section>
+--- a/public/volume-5.html
++++ b/public/volume-5.html
+@@ -78,7 +78,7 @@
+ <body>
+   <a class="skip" href="#main">Skip to main content</a>
+   <div class="family-bar">
+-    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> <a href="founding-year.html">The $99 founding-year package</a></div>
++    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> <a href="books.html">The seven Porch Light books</a></div>
+   </div>
+   <header class="site-header">
+     <nav class="nav" aria-label="Main navigation">
+@@ -155,7 +155,7 @@
+                 <p role="status" aria-live="polite" class="checkout-status" data-checkout-status></p>
+               </form>
+               <p class="option-card__fine">Payments are processed by Stripe on this site. Digital Grandpa does not receive or store card numbers, and does not hold your payment. Beacon Momentum does not hold your payment. Publisher: Beacon Momentum LLC, Sheridan, Wyoming. Each file can be downloaded up to five times, so save a copy once it is on your device. Purchase access is separate from optional Digital Grandpa updates.</p>
+-              <p class="option-card__fine fy-volume-callout" data-fy-callout>Want more than this one book? Through December 31, 2026 (11:59 PM Eastern), the <a href="founding-year.html">$99 founding-year package</a> gives you all seven books digitally, with the narrations for Volumes 1 through 6 and the music, for less than buying them one at a time.</p>
++              <p class="option-card__fine">Want more than this one book? The $99 founding-year package closed December 31, 2026. Each remaining volume is sold on its own page. <a href="books.html">See the seven books</a>.</p>
+               <p class="policy-links"><a href="porch-light-policies.html#refunds">Refund review</a> <span aria-hidden="true">·</span> <a href="porch-light-policies.html#privacy">Privacy</a> <span aria-hidden="true">·</span> <a href="support.html#reader-access">Reader access help</a></p>
+             </div>
+           </article>
+@@ -197,9 +197,8 @@
+         </div>
+         <div class="callout">
+           <div class="eyebrow">The whole library</div>
+-          <h3>Through December 31, 2026 (11:59 PM Eastern), all seven books are $99.</h3>
+-          <p>The <a href="founding-year.html">$99 founding-year package</a> includes this book, with its EPUB, reader PDF, and narration, together with the other six books and the music. It is the better deal if you want more than one book. If you already bought it, this book is already in your library.</p>
+-          <p><a class="button" href="founding-year.html">See the $99 package</a></p>
++          <h3>The founding-year package has closed.</h3>
++          <p>The $99 founding-year package closed December 31, 2026. If you already bought it, this book is already in your library. Otherwise, each book is sold on its own page. <a href="books.html">See the seven books</a>.</p>
+         </div>
+       </div>
+     </section>
+@@ -212,7 +211,7 @@
+           <details><summary>Can I buy the digital-only option now?</summary><p>Yes. It is $24.95, one time. You pay on this page through Stripe, and a link to your private library page is emailed to you right after payment. If you already bought the <a href="founding-year.html">$99 founding-year package</a>, Volume 5 is already in your library.</p></details>
+           <details><summary>What is “everything together”?</summary><p>The paperback plus the EPUB, the reader PDF, and the narration, for $45.95. It is coming soon, because the paperback is not for sale yet.</p></details>
+           <details><summary>Can I buy just the paperback?</summary><p>Not yet. The planned price for the paperback alone is $27.95. Print sets: Volumes 1–6 for $165, and all seven books for $189, when print is offered. See <a href="books.html#print">print prices</a>.</p></details>
+-          <details><summary>Is the $99 founding-year package a better deal?</summary><p>Through December 31, 2026 (11:59 PM Eastern), yes, if you want more than one book. It includes all seven books digitally, the narrations for Volumes 1 through 6, and the music. Hard copies are not included.</p></details>
++          <details><summary>Is the $99 founding-year package still available?</summary><p>No. It closed December 31, 2026, at 11:59 PM Eastern. Each book is sold on its own page at the regular digital price.</p></details>
+         </div>
+       </div>
+     </section>
+--- a/public/volume-6.html
++++ b/public/volume-6.html
+@@ -78,7 +78,7 @@
+ <body>
+   <a class="skip" href="#main">Skip to main content</a>
+   <div class="family-bar">
+-    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> <a href="founding-year.html">The $99 founding-year package</a></div>
++    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> <a href="books.html">The seven Porch Light books</a></div>
+   </div>
+   <header class="site-header">
+     <nav class="nav" aria-label="Main navigation">
+@@ -155,7 +155,7 @@
+                 <p role="status" aria-live="polite" class="checkout-status" data-checkout-status></p>
+               </form>
+               <p class="option-card__fine">Payments are processed by Stripe on this site. Digital Grandpa does not receive or store card numbers, and does not hold your payment. Beacon Momentum does not hold your payment. Publisher: Beacon Momentum LLC, Sheridan, Wyoming. Each file can be downloaded up to five times, so save a copy once it is on your device. Purchase access is separate from optional Digital Grandpa updates.</p>
+-              <p class="option-card__fine fy-volume-callout" data-fy-callout>Want more than this one book? Through December 31, 2026 (11:59 PM Eastern), the <a href="founding-year.html">$99 founding-year package</a> gives you all seven books digitally, with the narrations for Volumes 1 through 6 and the music, for less than buying them one at a time.</p>
++              <p class="option-card__fine">Want more than this one book? The $99 founding-year package closed December 31, 2026. Each remaining volume is sold on its own page. <a href="books.html">See the seven books</a>.</p>
+               <p class="policy-links"><a href="porch-light-policies.html#refunds">Refund review</a> <span aria-hidden="true">·</span> <a href="porch-light-policies.html#privacy">Privacy</a> <span aria-hidden="true">·</span> <a href="support.html#reader-access">Reader access help</a></p>
+             </div>
+           </article>
+@@ -197,9 +197,8 @@
+         </div>
+         <div class="callout">
+           <div class="eyebrow">The whole library</div>
+-          <h3>Through December 31, 2026 (11:59 PM Eastern), all seven books are $99.</h3>
+-          <p>The <a href="founding-year.html">$99 founding-year package</a> includes this book, with its EPUB, reader PDF, and narration, together with the other six books and the music. It is the better deal if you want more than one book. If you already bought it, this book is already in your library.</p>
+-          <p><a class="button" href="founding-year.html">See the $99 package</a></p>
++          <h3>The founding-year package has closed.</h3>
++          <p>The $99 founding-year package closed December 31, 2026. If you already bought it, this book is already in your library. Otherwise, each book is sold on its own page. <a href="books.html">See the seven books</a>.</p>
+         </div>
+       </div>
+     </section>
+@@ -212,7 +211,7 @@
+           <details><summary>Can I buy the digital-only option now?</summary><p>Yes. It is $24.95, one time. You pay on this page through Stripe, and a link to your private library page is emailed to you right after payment. If you already bought the <a href="founding-year.html">$99 founding-year package</a>, Volume 6 is already in your library.</p></details>
+           <details><summary>What is “everything together”?</summary><p>The paperback plus the EPUB, the reader PDF, and the narration, for $45.95. It is coming soon, because the paperback is not for sale yet.</p></details>
+           <details><summary>Can I buy just the paperback?</summary><p>Not yet. The planned price for the paperback alone is $27.95. Print sets: Volumes 1–6 for $165, and all seven books for $189, when print is offered. See <a href="books.html#print">print prices</a>.</p></details>
+-          <details><summary>Is the $99 founding-year package a better deal?</summary><p>Through December 31, 2026 (11:59 PM Eastern), yes, if you want more than one book. It includes all seven books digitally, the narrations for Volumes 1 through 6, and the music. Hard copies are not included.</p></details>
++          <details><summary>Is the $99 founding-year package still available?</summary><p>No. It closed December 31, 2026, at 11:59 PM Eastern. Each book is sold on its own page at the regular digital price.</p></details>
+         </div>
+       </div>
+     </section>
+--- a/public/volume-7.html
++++ b/public/volume-7.html
+@@ -79,7 +79,7 @@
+ <body>
+   <a class="skip" href="#main">Skip to main content</a>
+   <div class="family-bar">
+-    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> <a href="founding-year.html">The $99 founding-year package</a></div>
++    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> <a href="books.html">The seven Porch Light books</a></div>
+   </div>
+   <header class="site-header">
+     <nav class="nav" aria-label="Main navigation">
+@@ -158,7 +158,7 @@
+                 <p role="status" aria-live="polite" class="checkout-status" data-checkout-status></p>
+               </form>
+               <p class="option-card__fine">Payments are processed by Stripe on this site. Digital Grandpa does not receive or store card numbers, and does not hold your payment. Beacon Momentum does not hold your payment. Publisher: Beacon Momentum LLC, Sheridan, Wyoming. Each file can be downloaded up to five times, so save a copy once it is on your device. Purchase access is separate from optional Digital Grandpa updates.</p>
+-              <p class="option-card__fine fy-volume-callout" data-fy-callout>Want more than this one book? Through December 31, 2026 (11:59 PM Eastern), the <a href="founding-year.html">$99 founding-year package</a> gives you all seven books digitally, with the narrations for Volumes 1 through 6 and the music, for less than buying them one at a time.</p>
++              <p class="option-card__fine">Want more than this one book? The $99 founding-year package closed December 31, 2026. Each remaining volume is sold on its own page. <a href="books.html">See the seven books</a>.</p>
+               <p class="policy-links"><a href="porch-light-policies.html#refunds">Refund review</a> <span aria-hidden="true">·</span> <a href="porch-light-policies.html#privacy">Privacy</a> <span aria-hidden="true">·</span> <a href="support.html#reader-access">Reader access help</a></p>
+             </div>
+           </article>
+@@ -202,9 +202,8 @@
+         </div>
+         <div class="callout">
+           <div class="eyebrow">The whole library</div>
+-          <h3>Through December 31, 2026 (11:59 PM Eastern), all seven books are $99.</h3>
+-          <p>The <a href="founding-year.html">$99 founding-year package</a> includes this book and its companions, together with the other six books, the narrations for Volumes 1 through 6, and the music. It is the better deal if you want more than one book. If you already bought it, this book is already in your library.</p>
+-          <p><a class="button" href="founding-year.html">See the $99 package</a></p>
++          <h3>The founding-year package has closed.</h3>
++          <p>The $99 founding-year package closed December 31, 2026. If you already bought it, this book is already in your library. Otherwise, each book is sold on its own page. <a href="books.html">See the seven books</a>.</p>
+         </div>
+       </div>
+     </section>
+@@ -219,7 +218,7 @@
+           <details><summary>What is “everything together”?</summary><p>The paperback plus the five digital files, for $49. It is coming soon, because the paperback is not for sale yet.</p></details>
+           <details><summary>Can I buy just the paperback?</summary><p>Not yet. The Work You Still Carry has no print edition yet. The seven-book print set is $189 when print is offered. See <a href="books.html#print">print prices</a>.</p></details>
+           <details><summary>Is there a narration?</summary><p>No narration has been recorded for Volume 7.</p></details>
+-          <details><summary>Is the $99 founding-year package a better deal?</summary><p>Through December 31, 2026 (11:59 PM Eastern), yes, if you want more than one book. It includes all seven books digitally, the Volume 7 companions, the narrations for Volumes 1 through 6, and the music. Hard copies are not included.</p></details>
++          <details><summary>Is the $99 founding-year package still available?</summary><p>No. It closed December 31, 2026, at 11:59 PM Eastern. Each book is sold on its own page at the regular digital price.</p></details>
+         </div>
+       </div>
+     </section>
