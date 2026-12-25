@@ -4,6 +4,8 @@
 
 Digital Grandpa does not provide emergency, clinical, legal, or financial services. Beacon Momentum LLC is not a charity.
 
+Beacon Momentum LLC is a Wyoming company run by Bob Burr from his home AI lab in Cheshire, Massachusetts. Its sites are Beacon Momentum, Beacon Labs, Beacon Trading, Beacon Community, Trusted Internet Marketing, Digital Grandpa (Bob Burr's pen name) and Hollow Threads.
+
 ## Books and offers
 
 - [Founding-year package](https://digitalgrandpa.org/founding-year.html): $99 USD, one time, digital only. Offered November 30 through December 31, 2026 (11:59 PM Eastern). Includes all seven Porch Light Library books as EPUBs, a 6x9 protected reader PDF for each book, the Volume 7 companions (large-print PDF, fillable reflections workbook, printable Dignity and Choice cards), the MP3 narrations for Volumes 1 through 6 in Bob's own voice as he records them, and The Light Kept Traveling EP as a free extra. Hard copies are not included. Paid on the page through Stripe; a link to a private library page is emailed after payment.
