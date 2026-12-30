@@ -111,13 +111,12 @@ allowed = {
     "draft-pages.css",
     "draft-page.js",
 }
-output_drafts = DIST / "drafts"
-output_drafts.mkdir(parents=True, exist_ok=True)
+# Private review drafts stay in the repository but are no longer published to the
+# live site (BO-78, Dec 30, 2026). The source files in public/drafts are kept.
 for name in sorted(allowed):
     source = DRAFTS / name
     if not source.is_file():
         raise SystemExit(f"Required draft preview file is missing: {source}")
-    shutil.copy2(source, output_drafts / name)
 
 # The founding-year page is a self-contained static file. Copy it after the Vite
 # build so asset URLs stay relative and are not rewritten into hashed /assets paths.
@@ -140,4 +139,4 @@ if BASE == "/":
     print(f"Prepared {DIST} for domain-root serving (PAGES_BASE_PATH=/).")
 else:
     print(f"Prepared {DIST} for https://{repository.split('/')[0]}.github.io{BASE}")
-print("Copied 3 preview pages, their 2 local assets, and the shared stylesheet.")
+print("Checked 3 draft preview source files (not published).")
