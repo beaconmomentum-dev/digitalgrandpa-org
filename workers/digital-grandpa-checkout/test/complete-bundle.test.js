@@ -77,11 +77,11 @@ test("seven-book digital bundle config, payment intent ($99 with automatic_payme
     if (String(url).startsWith("https://api.stripe.com/v1/payment_intents")) {
       if (init?.method === "POST") {
         capturedForm = new URLSearchParams(String(init.body));
-        return new Response(JSON.stringify({ id: "pi_bundle17542test", client_secret: "pi_bundle17542test_secret_abc" }), { status: 200 });
+        return new Response(JSON.stringify({ id: "pi_bundle9900test", client_secret: "pi_bundle9900test_secret_abc" }), { status: 200 });
       }
       return new Response(JSON.stringify({
-        id: "pi_bundle17542test",
-        client_secret: "pi_bundle17542test_secret_abc",
+        id: "pi_bundle9900test",
+        client_secret: "pi_bundle9900test_secret_abc",
         status: "succeeded",
         amount: 9900,
         currency: "usd",
@@ -122,7 +122,7 @@ test("seven-book digital bundle config, payment intent ($99 with automatic_payme
 
     // 3. Webhook fulfillment delivers all seven books
     const pi = foundingPaymentIntent({
-      id: "pi_bundle17542test",
+      id: "pi_bundle9900test",
       amount: 9900,
       metadata: {
         offer: "porch-light-complete-digital",
@@ -149,7 +149,7 @@ test("seven-book digital bundle config, payment intent ($99 with automatic_payme
 
     // 4. Library link resolves and renders all 7 books
     const linkRes = await worker.fetch(
-      new Request("https://dg-checkout.test/api/checkout/library-link?payment_intent=pi_bundle17542test&client_secret=pi_bundle17542test_secret_abc", {
+      new Request("https://dg-checkout.test/api/checkout/library-link?payment_intent=pi_bundle9900test&client_secret=pi_bundle9900test_secret_abc", {
         headers: { origin: ORIGIN },
       }),
       env,
