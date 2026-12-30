@@ -4,11 +4,11 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="robots" content="index,follow"/>
-  <meta name="description" content="Porch Light Library seven books by Digital Grandpa: a book series for starting over. Digital-only prices, paperback prices for Volumes 1–6 on Amazon, the $99 founding-year package through December 31, 2026, and the print sets."/>
+  <meta name="description" content="Porch Light Library seven books by Digital Grandpa: a book series for starting over. Digital-only prices, paperback prices for Volumes 1–6 on Amazon, and the print sets. The $99 founding-year package closed December 31, 2026."/>
   <title>Porch Light Library seven books | Digital Grandpa</title>
   <link rel="canonical" href="https://digitalgrandpa.org/books.html"/>
   <meta property="og:title" content="Porch Light Library seven books | Digital Grandpa"/>
-  <meta property="og:description" content="Porch Light Library seven books by Digital Grandpa: a book series for starting over. Digital-only prices, paperback prices for Volumes 1–6 on Amazon, the $99 founding-year package through December 31, 2026, and the print sets."/>
+  <meta property="og:description" content="Porch Light Library seven books by Digital Grandpa: a book series for starting over. Digital-only prices, paperback prices for Volumes 1–6 on Amazon, and the print sets. The $99 founding-year package closed December 31, 2026."/>
   <meta property="og:type" content="website"/>
   <meta property="og:url" content="https://digitalgrandpa.org/books.html"/>
   <meta property="og:site_name" content="Digital Grandpa"/>
@@ -20,10 +20,12 @@
   <link rel="stylesheet" href="founding-year-assets/dg-foundation.css"/>
   <link rel="stylesheet" href="founding-year-assets/page.css"/>
   <script defer src="founding-year-assets/dg-foundation.js"></script>
+  <script defer src="https://js.stripe.com/v3/"></script>
+  <script defer src="static/owned-checkout.js"></script>
   <meta property="og:image" content="https://digitalgrandpa.org/images/digital-grandpa-social-preview.png" />
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="Porch Light Library seven books | Digital Grandpa"/>
-  <meta name="twitter:description" content="Porch Light Library seven books by Digital Grandpa: a book series for starting over. Digital-only prices, paperback prices for Volumes 1–6 on Amazon, the $99 founding-year package through December 31, 2026, and the print sets."/>
+  <meta name="twitter:description" content="Porch Light Library seven books by Digital Grandpa: a book series for starting over. Digital-only prices, paperback prices for Volumes 1–6 on Amazon, and the print sets. The $99 founding-year package closed December 31, 2026."/>
   <meta name="twitter:image" content="https://digitalgrandpa.org/images/digital-grandpa-social-preview.png" />
   <script type="application/ld+json">
 {
@@ -80,7 +82,7 @@
       "@id": "https://digitalgrandpa.org/books.html#webpage",
       "url": "https://digitalgrandpa.org/books.html",
       "name": "Porch Light Library seven books | Digital Grandpa",
-      "description": "Porch Light Library seven books by Digital Grandpa: a book series for starting over. Digital-only prices, paperback prices for Volumes 1–6 on Amazon, the $99 founding-year package through December 31, 2026, and the print sets.",
+      "description": "Porch Light Library seven books by Digital Grandpa: a book series for starting over. Digital-only prices, paperback prices for Volumes 1–6 on Amazon, and the print sets. The $99 founding-year package closed December 31, 2026.",
       "mainEntity": {
         "@id": "https://digitalgrandpa.org/books.html#series"
       },
@@ -93,7 +95,7 @@
 <body>
   <a class="skip" href="#main">Skip to main content</a>
   <div class="family-bar">
-    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> <a href="founding-year.html">The $99 founding-year package</a></div>
+    <div class="family-bar__inner">Digital Grandpa is a distinct Porch Light Library property <span aria-hidden="true">·</span> <a href="support.html">Reader support and policies</a> <span aria-hidden="true">·</span> No Beacon account or data transfer occurs automatically. <span aria-hidden="true">·</span> <a href="founding-year.html">Founding-year package closed</a></div>
   </div>
   <header class="site-header">
     <nav class="nav" aria-label="Main navigation">
@@ -120,10 +122,10 @@
       <div class="shell">
         <div class="eyebrow eyebrow--light">The Porch Light Library</div>
         <h1 id="library-title">Seven books, each on its own page.</h1>
-        <p class="lede">A matched illustrated library for people meeting change with dignity, experience, and the next honest step. Pick one book, or take all seven together in the $99 founding-year package, through December 31, 2026 (11:59 PM Eastern).</p>
+        <p class="lede">A matched illustrated library for people meeting change with dignity, experience, and the next honest step. Pick one book. The $99 founding-year package closed December 31, 2026.</p>
         <div class="hero-actions">
           <a class="button button--light" href="#library">See the seven books</a>
-          <a class="button button--quiet" href="founding-year.html">The $99 founding-year package</a>
+          <a class="button button--quiet" href="founding-year.html">Founding-year package closed</a>
         </div>
       </div>
     </section>
@@ -225,7 +227,7 @@
             </div>
           </article>
         </div>
-        <p class="library-note">All seven books are available now as digital purchases: Volume 1 is $29.95, Volumes 2 through 6 are $24.95 each, and Volume 7 is $29.95. Each is paid on its own page through Stripe. “Everything together” means the paperback plus the digital files, sold together on this site; that option is coming soon. The paperbacks for Volumes 1–6 are available now on their own from Amazon.</p>
+        <p class="library-note">All seven books are available now as digital purchases — individually (Volume 1 is $29.95, Volumes 2 through 6 are $24.95 each, and Volume 7 is $29.95) or together in the <a href="#digital-bundle">seven-book digital bundle for $175.42</a>. Each is paid on this site through Stripe. “Everything together” means the paperback plus the digital files, sold together on this site; that option is coming soon. The paperbacks for Volumes 1–6 are available now on their own from Amazon.</p>
       </div>
     </section>
 
@@ -233,10 +235,42 @@
       <div class="shell closing-invitation">
         <div>
           <div class="eyebrow">All seven, digital</div>
-          <h2 id="founding-title">The $99 founding-year package.</h2>
-          <p>All seven books as EPUBs and protected reader PDFs, the Volume 7 companions, the MP3 narrations for Volumes 1 through 6 in my own voice, and the music as a free extra. Through December 31, 2026 (11:59 PM Eastern). Then it closes. Hard copies are not included.</p>
+          <h2 id="founding-title">The founding-year package has closed.</h2>
+          <p>The $99 founding-year package closed December 31, 2026, at 11:59 PM Eastern. Each book remains available on its own page at the regular digital price. Hard copies are sold separately.</p>
         </div>
-        <a class="button" href="founding-year.html">See the $99 package</a>
+        <a class="button" href="books.html#library">See the seven books</a>
+      </div>
+    </section>
+
+
+    <section class="section section--mist" id="digital-bundle" aria-labelledby="bundle-title">
+      <div class="shell purchase-panel">
+        <div>
+          <div class="eyebrow">All seven books · digital bundle</div>
+          <h2 id="bundle-title">The Porch Light Library — all seven books digitally for $175.42.</h2>
+          <p>Buy all seven volumes together in one digital purchase ($175.42 USD, one time — 5% off the $184.65 combined individual digital prices). Your private library page includes all seven books as EPUBs and 6×9 protected reader PDFs, the Volume 7 companions (large-print PDF, fillable reflections workbook, and printable Dignity and Choice cards), and the MP3 narrations for Volumes 1 through 6 in Bob’s own voice as recorded.</p>
+          <p>Payments are processed by Stripe on this site. Digital Grandpa does not receive or store card numbers, and does not hold your payment. Beacon Momentum does not hold your payment. Publisher: Beacon Momentum LLC, Sheridan, Wyoming. Pay-over-time options such as Klarna, where shown, are offered by those companies to buyers who qualify.</p>
+          <p>Purchase access is separate from optional Digital Grandpa updates. You can receive the files without agreeing to promotional messages.</p>
+        </div>
+        <div class="purchase-panel__action">
+          <div class="purchase-panel__price">$175.42 <span>USD · one time · all seven books</span></div>
+          <form class="owned-checkout" data-checkout-form data-checkout-api="https://digital-grandpa-checkout-live.beacon-momentum-ecosystem-account.workers.dev" data-checkout-offer="porch-light-complete-digital" data-checkout-amount="17542" novalidate>
+            <div data-checkout-contact>
+              <label for="bundle-checkout-name">Your name</label>
+              <input id="bundle-checkout-name" type="text" name="name" autocomplete="name" required maxlength="128">
+              <label for="bundle-checkout-email">Email for your library link</label>
+              <input id="bundle-checkout-email" name="email" type="email" autocomplete="email" required maxlength="320">
+              <label class="checkout-consent"><input name="policyAccepted" type="checkbox" required> <span>I have read the <a href="porch-light-policies.html#reader-terms" target="_blank" rel="noopener">reader terms</a>, the <a href="porch-light-policies.html#refunds" target="_blank" rel="noopener">refund-review policy</a>, and the <a href="porch-light-policies.html#privacy" target="_blank" rel="noopener">privacy treatment</a>.</span></label>
+            </div>
+            <div data-checkout-payment hidden>
+              <div class="checkout-secure-note">Card details go directly to Stripe’s secure payment form. Digital Grandpa does not receive or store your card number. Beacon Momentum does not hold your payment.</div>
+              <div data-payment-element class="stripe-payment-element"></div>
+            </div>
+            <button class="button button--purchase" type="submit" data-checkout-submit>Continue to secure payment · $175.42</button>
+            <p role="status" aria-live="polite" class="checkout-status" data-checkout-status></p>
+          </form>
+          <p class="policy-links"><a href="porch-light-policies.html#refunds">Refund review</a> <span aria-hidden="true">·</span> <a href="porch-light-policies.html#privacy">Privacy</a> <span aria-hidden="true">·</span> <a href="support.html#reader-access">Reader access help</a></p>
+        </div>
       </div>
     </section>
 
