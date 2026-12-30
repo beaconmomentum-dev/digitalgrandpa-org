@@ -17,4 +17,4 @@ Bob approved Dec 7 2026, 10:02 PM ET. Live worker version b8c5c884 (deployment 2
 - 409 `already_included`: founding-year buyers, and buyers who already own that volume.
 - Thank-you pages: `public/volume-<N>-thank-you.html` (same library-link lookup as Volume 7).
 - Kill switch: worker var `SINGLE_VOLUMES_CHECKOUT=off` closes all six.
-- Recorded, not built: after Dec 31, 2026 an all-seven digital bundle at $175.42 (the sum of the seven digital prices, $184.65, minus 5%).
+- Recorded, not built: after Dec 31, 2026 an all-seven digital bundle. Superseded Dec 30, 2026: the bundle is a standing $99, 46% off cover price.
