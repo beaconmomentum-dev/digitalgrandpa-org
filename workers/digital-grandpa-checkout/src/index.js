@@ -5,7 +5,8 @@ const AMOUNT_CENTS = 29_700;
 const FOUNDING_OFFER = "porch-light-founding-year-digital";
 const FOUNDING_AMOUNT_CENTS = 9_900;
 const COMPLETE_BUNDLE_OFFER = "porch-light-complete-digital";
-const COMPLETE_BUNDLE_AMOUNT_CENTS = 17_542; // $175.42 seven-book digital bundle
+const COMPLETE_BUNDLE_AMOUNT_CENTS = 9_900; // $99 seven-book digital bundle, standing price (Bob, Dec 30 2026 1:10 PM ET); list value $175.42
+const COMPLETE_BUNDLE_PREVIOUS_AMOUNT_CENTS = 17_542; // $175.42, charged before the $99 standing price; still honored for delivery of payments already made
 const COMPLETE_BUNDLE_SKU = "PL-ALL7-DIGITAL";
 const COMPLETE_BUNDLE_OFFERING_KEY = "digital_grandpa_porch_light_complete_digital_2027";
 const COMPLETE_BUNDLE_PURCHASE_TAG = "porch-light-complete-purchase";
@@ -556,7 +557,7 @@ function completeBundlePaymentMatches(paymentIntent, env) {
     && paymentIntent.metadata?.offer === COMPLETE_BUNDLE_OFFER
     && paymentIntent.metadata?.sku === COMPLETE_BUNDLE_SKU
     && paymentIntent.metadata?.checkout_mode === (env.CHECKOUT_MODE || "test")
-    && paymentIntent.amount === COMPLETE_BUNDLE_AMOUNT_CENTS
+    && (paymentIntent.amount === COMPLETE_BUNDLE_AMOUNT_CENTS || paymentIntent.amount === COMPLETE_BUNDLE_PREVIOUS_AMOUNT_CENTS)
     && paymentIntent.currency === CURRENCY;
 }
 
@@ -1168,7 +1169,7 @@ export default {
         ready,
         mode: env.CHECKOUT_MODE || "test",
         offer: support ? SUPPORT_OFFER : single ? single.offer : vol7 ? VOL7_OFFER : completeBundle ? COMPLETE_BUNDLE_OFFER : founding ? FOUNDING_OFFER : OFFERING_KEY,
-        priceLabel: support ? "Support the music" : single ? single.priceLabel : vol7 ? "$29.95 USD · one time" : completeBundle ? "$175.42 USD · one time" : founding ? "$99 USD · one time" : "$297 USD · one time",
+        priceLabel: support ? "Support the music" : single ? single.priceLabel : vol7 ? "$29.95 USD · one time" : completeBundle ? "$99 USD · one time" : founding ? "$99 USD · one time" : "$297 USD · one time",
         amount: support ? null : single ? single.amount : vol7 ? VOL7_AMOUNT_CENTS : completeBundle ? COMPLETE_BUNDLE_AMOUNT_CENTS : founding ? FOUNDING_AMOUNT_CENTS : AMOUNT_CENTS,
         amountMin: support ? SUPPORT_MIN_CENTS : undefined,
         amountMax: support ? SUPPORT_MAX_CENTS : undefined,

@@ -52,9 +52,9 @@ test("$99 founding-year package is closed now", async () => {
   assert.equal((await piRes.json()).error, "offer_window_closed");
 });
 
-test("seven-book digital bundle config, payment intent ($175.42 with automatic_payment_methods for Klarna), and 7-book webhook fulfillment", async () => {
+test("seven-book digital bundle config, payment intent ($99 with automatic_payment_methods for Klarna), and 7-book webhook fulfillment", async () => {
   const env = makeEnv();
-  assert.equal(internals.COMPLETE_BUNDLE_AMOUNT_CENTS, 17542);
+  assert.equal(internals.COMPLETE_BUNDLE_AMOUNT_CENTS, 9900);
 
   // 1. Config endpoint
   const cfgRes = await worker.fetch(
@@ -67,8 +67,8 @@ test("seven-book digital bundle config, payment intent ($175.42 with automatic_p
   const cfg = await cfgRes.json();
   assert.equal(cfg.ready, true);
   assert.equal(cfg.windowOpen, true);
-  assert.equal(cfg.amount, 17542);
-  assert.equal(cfg.priceLabel, "$175.42 USD · one time");
+  assert.equal(cfg.amount, 9900);
+  assert.equal(cfg.priceLabel, "$99 USD · one time");
 
   // 2. Create PaymentIntent (mock Stripe fetch)
   let capturedForm = null;
@@ -83,7 +83,7 @@ test("seven-book digital bundle config, payment intent ($175.42 with automatic_p
         id: "pi_bundle17542test",
         client_secret: "pi_bundle17542test_secret_abc",
         status: "succeeded",
-        amount: 17542,
+        amount: 9900,
         currency: "usd",
         metadata: {
           offer: "porch-light-complete-digital",
@@ -113,8 +113,8 @@ test("seven-book digital bundle config, payment intent ($175.42 with automatic_p
     );
     assert.equal(piRes.status, 200);
     const piBody = await piRes.json();
-    assert.equal(piBody.amount, 17542);
-    assert.equal(capturedForm.get("amount"), "17542");
+    assert.equal(piBody.amount, 9900);
+    assert.equal(capturedForm.get("amount"), "9900");
     assert.equal(capturedForm.get("currency"), "usd");
     assert.equal(capturedForm.get("automatic_payment_methods[enabled]"), "true");
     assert.equal(capturedForm.get("metadata[offer]"), "porch-light-complete-digital");
@@ -123,7 +123,7 @@ test("seven-book digital bundle config, payment intent ($175.42 with automatic_p
     // 3. Webhook fulfillment delivers all seven books
     const pi = foundingPaymentIntent({
       id: "pi_bundle17542test",
-      amount: 17542,
+      amount: 9900,
       metadata: {
         offer: "porch-light-complete-digital",
         sku: "PL-ALL7-DIGITAL",
