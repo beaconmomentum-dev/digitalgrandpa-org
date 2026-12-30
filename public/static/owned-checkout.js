@@ -8,12 +8,13 @@
   const offer = String(form.dataset.checkoutOffer || "");
   const expectedAmount = Number(form.dataset.checkoutAmount || 29700);
   const foundingYear = offer === "porch-light-founding-year-digital";
+  const completeBundle = offer === "porch-light-complete-digital";
   const vol7 = offer === "wysc-vol7-digital";
   // Volumes 1-6 one at a time: offers pl1-digital … pl6-digital.
   const singleMatch = /^pl([1-6])-digital$/.exec(offer);
   const singleVolume = singleMatch ? Number(singleMatch[1]) : null;
   const thankYouPage = singleVolume ? `/volume-${singleVolume}-thank-you.html` : vol7 ? "/volume-7-thank-you.html" : "/founding-year-thank-you.html";
-  const hostedOffer = foundingYear || vol7 || Boolean(singleVolume);
+  const hostedOffer = foundingYear || completeBundle || vol7 || Boolean(singleVolume);
   const contactStep = form.querySelector("[data-checkout-contact]");
   const paymentStep = form.querySelector("[data-checkout-payment]");
   const status = form.querySelector("[data-checkout-status]");
@@ -25,7 +26,8 @@
   const foundingLine = "Thank you. Your private library page with all seven EPUBs and reader PDFs is on its way to your email now; narrations for Volumes 1 through 6 appear there as each is recorded, and the music links on or after December 23.";
   const vol7Line = "Thank you. Your private library page with the five Volume 7 files is on its way to your email now.";
   const singleLine = `Thank you. Your private library page with the Volume ${singleVolume} EPUB, reader PDF and narration is on its way to your email now.`;
-  const deliveryLine = singleVolume ? singleLine : vol7 ? vol7Line : foundingLine;
+  const completeBundleLine = "Thank you. Your private library page with all seven EPUBs, protected reader PDFs, the Volume 7 companions, and MP3 narrations for Volumes 1 through 6 as recorded is on its way to your email now.";
+  const deliveryLine = singleVolume ? singleLine : vol7 ? vol7Line : completeBundle ? completeBundleLine : foundingLine;
   const priceText = `$${(expectedAmount / 100).toFixed(2)}`;
 
   const state = { stripe: null, elements: null, initialized: false };
@@ -105,7 +107,7 @@
 
     contactStep.hidden = true;
     paymentStep.hidden = false;
-    submit.textContent = singleVolume ? `Complete secure ${priceText} purchase` : vol7 ? "Complete secure $29.95 purchase" : foundingYear ? "Complete secure $99 purchase" : "Complete secure $297 purchase";
+    submit.textContent = singleVolume ? `Complete secure ${priceText} purchase` : vol7 ? "Complete secure $29.95 purchase" : completeBundle ? `Complete secure ${priceText} purchase` : foundingYear ? "Complete secure $99 purchase" : "Complete secure $297 purchase";
     setStatus(hostedOffer
       ? "Payment details are handled securely by Stripe. Digital Grandpa does not receive or store card numbers. Beacon Momentum does not hold your payment."
       : "Payment details are handled securely by Stripe. Digital Grandpa does not receive or store card numbers.");
