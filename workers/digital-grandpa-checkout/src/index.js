@@ -54,7 +54,7 @@ const SINGLE_VOLUMES = Object.freeze([
   priceLabel: `$${(v.amount / 100).toFixed(2)} USD · one time`,
 })));
 const SINGLE_BY_OFFER = new Map(SINGLE_VOLUMES.map((v) => [v.offer, v]));
-const FOUNDING_RECEIPT_LINE = "Thank you. A link to your private library page is on its way to your email now. All seven books, each as an EPUB and a protected reader PDF, are there right away, along with the large-print edition, reflections workbook and choice cards for The Work You Still Carry; the MP3 narrations, in my own voice, are added to your library as I record them; and the music links arrive December 23.";
+const FOUNDING_RECEIPT_LINE = "Thank you. A link to your private library page is on its way to your email now. All seven books, each as an EPUB and a protected reader PDF, are there right away, along with the large-print edition, reflections workbook and choice cards for The Work You Still Carry; the MP3 narrations for Volumes 1 through 6, in my own voice, are on your library page; and the music links arrive December 23.";
 
 function json(body, status = 200, origin = null) {
   const headers = new Headers({ "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });

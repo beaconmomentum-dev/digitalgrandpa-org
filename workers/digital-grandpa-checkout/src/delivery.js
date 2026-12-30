@@ -207,7 +207,7 @@ export async function buildDeliveryEmail(env, { name, token, email = null, nowSe
     "Your private library page (bookmark it, it's yours to keep):",
     page,
     "",
-    "Everything is on that page, and anything we add later, like the narrations and the music, will show up there too. You won't need a new email or a new link.",
+    "Everything is on that page, and anything we add later will show up there too. You won't need a new email or a new link.",
     "",
     `On that page: ${books.map((book) => `${book.book_no}. ${book.title}`).join("; ")}.`,
   ];
@@ -247,7 +247,7 @@ export async function buildDeliveryEmail(env, { name, token, email = null, nowSe
       <p>${escapeHtml(first)},</p>
       <p>Thank you. Your payment for the Porch Light Library founding-year package is confirmed, and your books are ready.</p>
       <p style="text-align:center;margin:22px 0"><a href="${escapeHtml(page)}" style="background:#1f2a37;color:#ffffff;text-decoration:none;padding:13px 22px;border-radius:6px;font-weight:600;display:inline-block">Open my library</a></p>
-      <p>Bookmark that page. It's yours to keep, and anything we add later, like the narrations and the music, will show up there too. You won't need a new email or a new link.</p>
+      <p>Bookmark that page. It's yours to keep, and anything we add later will show up there too. You won't need a new email or a new link.</p>
       <p style="margin-bottom:0"><strong>On your library page</strong></p>
       <ul style="margin-top:4px">${bookHtml}</ul>
       <p style="margin-top:20px"><strong>Which file should I use?</strong><br>EPUB: best on a phone, tablet, Kindle (send it with Send to Kindle) or Apple Books.<br>Reader PDF: the book as laid out for print. Good on a computer, and you can print it for yourself.${hasBook7 ? `<br>${BOOK7_EXTRAS}` : ""}</p>

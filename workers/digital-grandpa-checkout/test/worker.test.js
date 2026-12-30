@@ -601,7 +601,8 @@ test("music support webhook sends one thank-you and one owner notice, then does 
 
 test("founding-year receipt names Stripe as the payment processor and the Sheridan publisher", () => {
   const text = internals.foundingReceiptText("Ada Reader");
-  assert.match(text, /Thank you\. Your six EPUBs and protected reader PDFs will be emailed to you within 24 hours; MP3 narrations follow as each is recorded; the music arrives December 23 on Spotify and Apple Music\./);
+  assert.ok(text.includes("the MP3 narrations for Volumes 1 through 6, in my own voice, are on your library page;"));
+  assert.doesNotMatch(text, /as I record them|as each is recorded/);
   assert.match(text, /Beacon Momentum does not hold your payment/);
   assert.match(text, /Beacon Momentum LLC, Sheridan, Wyoming/);
   assert.equal(text.includes("Greylock"), false);

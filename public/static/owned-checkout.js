@@ -23,10 +23,10 @@
   const nameField = form.querySelector("[name='name']");
   const emailField = form.querySelector("[name='email']");
   const policyField = form.querySelector("[name='policyAccepted']");
-  const foundingLine = "Thank you. Your private library page with all seven EPUBs and reader PDFs is on its way to your email now; narrations for Volumes 1 through 6 appear there as each is recorded, and the music links on or after December 23.";
+  const foundingLine = "Thank you. Your private library page with all seven EPUBs and reader PDFs is on its way to your email now; the narrations for Volumes 1 through 6, in my own voice, are on your library page, and the music links are added on or after December 23.";
   const vol7Line = "Thank you. Your private library page with the five Volume 7 files is on its way to your email now.";
   const singleLine = `Thank you. Your private library page with the Volume ${singleVolume} EPUB, reader PDF and narration is on its way to your email now.`;
-  const completeBundleLine = "Thank you. Your private library page with all seven EPUBs, protected reader PDFs, the Volume 7 companions, and MP3 narrations for Volumes 1 through 6 as recorded is on its way to your email now.";
+  const completeBundleLine = "Thank you. Your private library page with all seven EPUBs, protected reader PDFs, the Volume 7 companions, and MP3 narrations for Volumes 1 through 6 in Bob’s own voice, is on its way to your email now.";
   const deliveryLine = singleVolume ? singleLine : vol7 ? vol7Line : completeBundle ? completeBundleLine : foundingLine;
   const priceText = `$${(expectedAmount / 100).toFixed(2)}`;
 
