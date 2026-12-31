@@ -8,7 +8,7 @@ Beacon Momentum LLC is a Wyoming company run by Bob Burr from his home AI lab in
 
 ## Books and offers
 
-- [Founding-year package](https://digitalgrandpa.org/founding-year.html): Closed. The $99 package is no longer for sale. Buyers who already paid keep access to their library. The seven books remain available individually at the regular digital prices.
+- [Founding Year page](https://digitalgrandpa.org/founding-year.html): The [seven-book digital bundle](https://digitalgrandpa.org/books.html#digital-bundle) is available now: $99, 46% off cover price. Pay-over-time options such as Klarna, where shown, are offered by those companies to buyers who qualify. Buyers who already paid keep access to their library. Each book is also available individually at the regular digital price.
 - [The seven Porch Light books](https://digitalgrandpa.org/books.html): Each volume is available now as a digital-only purchase, paid on its own page through Stripe.
 - [All seven books digital bundle](https://digitalgrandpa.org/books.html#digital-bundle): Digital only, one time: $99, 46% off cover price. Includes all seven EPUBs, protected reader PDFs, Volume 7 companions, and MP3 narrations for Volumes 1 through 6 in Bob’s own voice.
 - [Volume 1, Storm Navigator's Guide](https://digitalgrandpa.org/volume-1.html): Digital only, $29.95.
