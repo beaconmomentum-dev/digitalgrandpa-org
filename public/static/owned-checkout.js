@@ -167,7 +167,7 @@
           ? `Volume ${singleVolume} is already in your library, from the founding-year package or an earlier purchase, so no payment has been taken. Use the library link in your email, or write to support@beaconmomentum.com.`
           : "Volume 7 is already in your founding-year library, so no payment has been taken. Use the library link in your email, or write to support@beaconmomentum.com.",
         offer_closed: `Volume ${singleVolume || 7} is not available for purchase right now. No payment has been taken.`,
-        offer_window_closed: "This founding-year thank-you package has closed. No payment has been taken.",
+        offer_window_closed: "This checkout is no longer available. No payment has been taken. The seven-book digital bundle is available now for $99, 46% off cover price, at digitalgrandpa.org/books.html#digital-bundle.",
         stripe_library_unavailable: "Stripe’s secure payment form did not load. Please check your connection and try again.",
         invalid_checkout_request: "Please complete the required name, email, and policy acknowledgement before continuing.",
       }[code] || "Secure checkout could not be started. No payment has been taken. Please try again or use Reader access help.";
